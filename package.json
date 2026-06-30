@@ -1,0 +1,13 @@
+{
+  "name": "campus-spend-root",
+  "private": true,
+  "scripts": {
+    "build": "npm run build --prefix front-end",
+    "dev": "npm run dev --prefix front-end",
+    "backend:dev": "npm run dev --prefix back-end",
+    "backend:start": "npm run start --prefix back-end",
+    "cap:sync": "cd front-end && npx cap sync android",
+    "cap:open": "cd front-end && npx cap open android",
+    "cap:copy": "cd front-end && npx cap copy android"
+  }
+}

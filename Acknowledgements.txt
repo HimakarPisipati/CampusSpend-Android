@@ -1,0 +1,25 @@
+# Copyright Acknowledgements & Legal Disclaimer
+
+This file contains acknowledgements for any copyrighted content or open-source software utilized in the making of the **CampusSpend-Android** application.
+
+## 1. Project Purpose & Fair Use
+**This project is strictly for educational, non-commercial purposes.** It is not intended for monetary gain, commercial distribution, or to compete with any existing commercial entities. Any third-party copyrighted materials (such as images, icons, or text) used within this project are utilized under the doctrine of "Fair Use" for educational and demonstrative purposes only. 
+
+## 2. Proprietary Ownership (CampusSpend)
+The core brand, name, logic, and intellectual property of **CampusSpend** (both the website and this mobile application) are solely owned by the creator of this project. No external permission is required for the adaptation of the CampusSpend website into this mobile format, as the rights to the original platform are held by the developer.
+
+## 3. Open Source Licenses and Technologies
+This project has been made possible by various open-source technologies, frameworks, and libraries. We acknowledge and thank the developers and contributors of these technologies:
+
+*   **Capacitor**: Used for the cross-platform native runtime for this Android application.
+*   **Node.js & npm**: Used for the backend runtime and package management.
+*   **Other Dependencies**: All respective frontend and backend dependencies listed in the `package.json` files of the `front-end` and `back-end` directories are acknowledged under their respective open-source licenses (such as MIT, Apache 2.0, ISC, etc.).
+
+## 4. Third-Party Assets
+If any third-party assets (images, icons, fonts) not covered by open-source licenses are included:
+*   They remain the property of their respective copyright holders.
+*   They are used here solely for educational/placeholder purposes.
+*   If any copyright holder wishes for their content to be removed, please contact the repository owner, and it will be removed immediately.
+
+---
+*Disclaimer: This file is provided in good faith to clarify the educational intent of the project, acknowledge the open-source community, and establish ownership of the CampusSpend intellectual property.*
