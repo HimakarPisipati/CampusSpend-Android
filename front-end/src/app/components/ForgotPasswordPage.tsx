@@ -118,7 +118,7 @@ export function ForgotPasswordPage({ onNavigate }: ForgotPasswordPageProps) {
                 {step === "email" && (
                     <>
                         <div className="text-center mb-8">
-                            <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                            <div className="w-16 h-16 bg-gradient-to-br from-[var(--accent)] to-blue-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
                                 <KeyRound className="w-8 h-8 text-white" />
                             </div>
                             <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Forgot Password?</h2>
@@ -147,7 +147,7 @@ export function ForgotPasswordPage({ onNavigate }: ForgotPasswordPageProps) {
                             <Button
                                 type="submit"
                                 disabled={loading}
-                                className="w-full h-12 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700"
+                                className="w-full h-12 bg-gradient-to-r from-[var(--accent)] to-blue-600 hover:from-purple-700 hover:to-blue-700"
                             >
                                 {loading ? "Sending..." : "Send Verification Code"}
                             </Button>
@@ -168,12 +168,12 @@ export function ForgotPasswordPage({ onNavigate }: ForgotPasswordPageProps) {
                 {step === "otp" && (
                     <>
                         <div className="text-center mb-8">
-                            <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                            <div className="w-16 h-16 bg-gradient-to-br from-[var(--accent)] to-blue-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
                                 <ShieldCheck className="w-8 h-8 text-white" />
                             </div>
                             <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Enter verification code</h2>
                             <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">We sent a 6-digit code to</p>
-                            <p className="text-sm font-semibold text-purple-600 dark:text-purple-400">{email}</p>
+                            <p className="text-sm font-semibold text-[var(--accent)] dark:text-[var(--accent)]">{email}</p>
                         </div>
 
                         <div className="flex justify-center gap-3 mb-8">
@@ -188,7 +188,7 @@ export function ForgotPasswordPage({ onNavigate }: ForgotPasswordPageProps) {
                                     onChange={(e) => handleOtpChange(index, e.target.value)}
                                     onKeyDown={(e) => handleOtpKeyDown(index, e)}
                                     className="w-12 h-14 text-center text-xl font-bold border-2 border-gray-200 dark:border-gray-600 rounded-xl 
-                                        focus:border-purple-500 focus:ring-2 focus:ring-purple-200 dark:focus:ring-purple-800 outline-none transition-all
+                                        focus:border-[var(--accent-border)] focus:ring-2 focus:ring-purple-200 dark:focus:ring-purple-800 outline-none transition-all
                                         bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white hover:bg-white dark:hover:bg-gray-600"
                                     autoFocus={index === 0}
                                 />
@@ -198,7 +198,7 @@ export function ForgotPasswordPage({ onNavigate }: ForgotPasswordPageProps) {
                         <Button
                             onClick={handleVerifyOtp}
                             disabled={otp.join("").length !== 6}
-                            className="w-full h-12 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 mb-4"
+                            className="w-full h-12 bg-gradient-to-r from-[var(--accent)] to-blue-600 hover:from-purple-700 hover:to-blue-700 mb-4"
                         >
                             Verify Code
                         </Button>
@@ -209,7 +209,7 @@ export function ForgotPasswordPage({ onNavigate }: ForgotPasswordPageProps) {
                                 {resendCooldown > 0 ? (
                                     <span className="text-gray-400 dark:text-gray-500">Resend in {resendCooldown}s</span>
                                 ) : (
-                                    <button onClick={handleResendOtp} className="text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 font-semibold">
+                                    <button onClick={handleResendOtp} className="text-[var(--accent)] dark:text-[var(--accent)] hover:text-purple-700 dark:hover:text-purple-300 font-semibold">
                                         Resend OTP
                                     </button>
                                 )}
@@ -300,7 +300,7 @@ export function ForgotPasswordPage({ onNavigate }: ForgotPasswordPageProps) {
                         </p>
                         <Button
                             onClick={() => onNavigate("login")}
-                            className="w-full h-12 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700"
+                            className="w-full h-12 bg-gradient-to-r from-[var(--accent)] to-blue-600 hover:from-purple-700 hover:to-blue-700"
                         >
                             Go to Login
                         </Button>

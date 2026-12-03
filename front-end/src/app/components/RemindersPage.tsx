@@ -127,7 +127,7 @@ export function RemindersPage() {
                                 title: `Reminder: ${r.title}`,
                                 body: `You have a pending reminder to pay ₹${r.amount} for ${r.title}.`,
                                 id: notificationId,
-                                schedule: { at: date },
+                                schedule: { at: date, allowWhileIdle: true },
                                 channelId: 'reminder_alerts',
                             }
                         ]
@@ -252,7 +252,7 @@ export function RemindersPage() {
                             title: `Reminder: ${title}`,
                             body: `You have a pending reminder to pay ₹${amount} for ${title}.`,
                             id: new Date().getTime() % 100000,
-                            schedule: { at: date },
+                            schedule: { at: date, allowWhileIdle: true },
                         }
                     ]
                 });
@@ -335,7 +335,7 @@ export function RemindersPage() {
             {/* ——— Page Header ——— */}
             <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[var(--accent)] to-blue-500 flex items-center justify-center">
                         <CalendarDays className="w-5 h-5 text-white" />
                     </div>
                     <div>
@@ -350,7 +350,7 @@ export function RemindersPage() {
                 </div>
                 <Button
                     onClick={() => { resetForm(); setShowModal(true); }}
-                    className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white"
+                    className="bg-gradient-to-r from-[var(--accent)] to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white"
                 >
                     <Plus className="w-4 h-4 mr-2" />
                     Add Reminder
@@ -359,7 +359,7 @@ export function RemindersPage() {
 
             {/* ——— Stats Cards ——— */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <Card className="p-4 sm:p-5 bg-gradient-to-br from-purple-500 to-blue-500 border-0 shadow-lg text-white">
+                <Card className="p-4 sm:p-5 bg-gradient-to-br from-[var(--accent)] to-blue-500 border-0 shadow-lg text-white">
                     <div className="flex items-center gap-2 mb-3">
                         <Bell className="w-4 h-4 opacity-80" />
                         <span className="text-xs font-semibold uppercase tracking-wider opacity-80">Upcoming</span>
@@ -424,7 +424,7 @@ export function RemindersPage() {
                                     key={day}
                                     className={`relative flex flex-col items-center justify-center h-10 w-full rounded-lg text-sm font-medium transition-colors
                                         ${isToday
-                                            ? "bg-gradient-to-br from-purple-500 to-blue-500 text-white"
+                                            ? "bg-gradient-to-br from-[var(--accent)] to-blue-500 text-white"
                                             : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
                                         }`}
                                 >
@@ -472,7 +472,7 @@ export function RemindersPage() {
                                         <div className="flex items-center gap-3 flex-1 min-w-0 w-full">
                                             <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0
                                                 ${r.isPaid ? "bg-green-100 dark:bg-green-900/30" : isOverdue ? "bg-red-100 dark:bg-red-900/30" : "bg-purple-100 dark:bg-purple-900/30"}`}>
-                                                {r.isPaid ? <CheckCircle2 className="w-5 h-5 text-green-500" /> : isOverdue ? <AlertCircle className="w-5 h-5 text-red-500" /> : <Clock className="w-5 h-5 text-purple-500" />}
+                                                {r.isPaid ? <CheckCircle2 className="w-5 h-5 text-green-500" /> : isOverdue ? <AlertCircle className="w-5 h-5 text-red-500" /> : <Clock className="w-5 h-5 text-[var(--accent)]" />}
                                             </div>
                                             <div className="min-w-0 flex-1">
                                                 <p className={`font-semibold text-sm truncate ${r.isPaid ? "text-gray-400 dark:text-gray-500 line-through" : "text-gray-900 dark:text-white"}`}>
@@ -481,7 +481,7 @@ export function RemindersPage() {
                                                 <div className="flex items-center gap-2 text-[10px] sm:text-xs text-gray-500 dark:text-gray-400">
                                                     <span>{formatDate(r.reminderDate)}</span>
                                                     {r.isRecurring && (
-                                                        <span className="flex items-center gap-0.5 text-purple-500">
+                                                        <span className="flex items-center gap-0.5 text-[var(--accent)]">
                                                             <RefreshCcw className="w-3 h-3" /> Monthly
                                                         </span>
                                                     )}
@@ -496,7 +496,7 @@ export function RemindersPage() {
                                                 {!r.isPaid && (
                                                     <button
                                                         onClick={() => handleMarkPaid(r)}
-                                                        className="text-[10px] font-semibold text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/20 px-2 py-1 rounded-lg transition-colors border border-purple-100 dark:border-purple-800"
+                                                        className="text-[10px] font-semibold text-[var(--accent)] dark:text-[var(--accent)] hover:bg-purple-50 dark:hover:bg-purple-900/20 px-2 py-1 rounded-lg transition-colors border border-purple-100 dark:border-purple-800"
                                                     >
                                                         Paid
                                                     </button>
@@ -537,7 +537,7 @@ export function RemindersPage() {
                                     <div className="flex items-center gap-4 flex-1 min-w-0 w-full">
                                         <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0
                                             ${r.isPaid ? "bg-green-100 dark:bg-green-900/30" : isOverdue ? "bg-red-100 dark:bg-red-900/30" : "bg-purple-100 dark:bg-purple-900/30"}`}>
-                                            {r.isPaid ? <CheckCircle2 className="w-6 h-6 text-green-500" /> : isOverdue ? <AlertCircle className="w-6 h-6 text-red-500" /> : <Bell className="w-6 h-6 text-purple-500" />}
+                                            {r.isPaid ? <CheckCircle2 className="w-6 h-6 text-green-500" /> : isOverdue ? <AlertCircle className="w-6 h-6 text-red-500" /> : <Bell className="w-6 h-6 text-[var(--accent)]" />}
                                         </div>
                                         <div className="min-w-0 flex-1">
                                             <p className={`font-semibold text-gray-900 dark:text-white truncate ${r.isPaid ? "line-through opacity-60" : ""}`}>
@@ -548,7 +548,7 @@ export function RemindersPage() {
                                                 {r.description && <span>•</span>}
                                                 <span>{formatDate(r.reminderDate)}</span>
                                                 {r.isRecurring && (
-                                                    <span className="flex items-center gap-0.5 text-purple-500 text-xs font-medium">
+                                                    <span className="flex items-center gap-0.5 text-[var(--accent)] text-xs font-medium">
                                                         <RefreshCcw className="w-3 h-3" /> Recurring
                                                     </span>
                                                 )}
@@ -568,7 +568,7 @@ export function RemindersPage() {
                                             {!r.isPaid && (
                                                 <button
                                                     onClick={() => handleMarkPaid(r)}
-                                                    className="text-sm font-semibold text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/20 px-3 py-1.5 rounded-lg transition-colors border border-purple-200 dark:border-purple-800"
+                                                    className="text-sm font-semibold text-[var(--accent)] dark:text-[var(--accent)] hover:bg-purple-50 dark:hover:bg-purple-900/20 px-3 py-1.5 rounded-lg transition-colors border border-purple-200 dark:border-purple-800"
                                                 >
                                                     Mark Paid
                                                 </button>
@@ -597,7 +597,7 @@ export function RemindersPage() {
                         </button>
 
                         <div className="flex items-center gap-3 mb-6">
-                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center">
+                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[var(--accent)] to-blue-500 flex items-center justify-center">
                                 <CalendarDays className="w-5 h-5 text-white" />
                             </div>
                             <h3 className="text-xl font-bold text-gray-900 dark:text-white">New Reminder</h3>
@@ -675,7 +675,7 @@ export function RemindersPage() {
                                     type="button"
                                     onClick={() => setIsRecurring((prev) => !prev)}
                                     className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none
-                                        ${isRecurring ? "bg-gradient-to-r from-purple-500 to-blue-500" : "bg-gray-300 dark:bg-gray-600"}`}
+                                        ${isRecurring ? "bg-gradient-to-r from-[var(--accent)] to-blue-500" : "bg-gray-300 dark:bg-gray-600"}`}
                                 >
                                     <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-md transition-transform ${isRecurring ? "translate-x-6" : "translate-x-1"}`} />
                                 </button>
@@ -686,7 +686,7 @@ export function RemindersPage() {
                                 <Button
                                     type="submit"
                                     disabled={submitting}
-                                    className="flex-1 h-12 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-semibold disabled:opacity-70"
+                                    className="flex-1 h-12 bg-gradient-to-r from-[var(--accent)] to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-semibold disabled:opacity-70"
                                 >
                                     {submitting ? "Creating..." : "Create Reminder"}
                                 </Button>

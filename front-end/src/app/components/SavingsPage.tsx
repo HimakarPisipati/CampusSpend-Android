@@ -29,6 +29,7 @@ import {
   addTransaction
 } from "../../api/services";
 import { toast } from "sonner";
+import { queryClient } from "../lib/queryClient";
 import { CustomModal } from "./CustomModal";
 
 interface SavingsPageProps {
@@ -37,7 +38,7 @@ interface SavingsPageProps {
 
 export function SavingsPage({ userMode = 'student' }: SavingsPageProps) {
   const isEmployee = userMode === 'employee';
-  const accentGradient = isEmployee ? 'from-blue-600 to-cyan-600' : 'from-purple-600 to-blue-600';
+  const accentGradient = isEmployee ? 'from-blue-600 to-cyan-600' : 'from-[var(--accent)] to-blue-600';
   const accentBg = isEmployee ? 'bg-blue-100 dark:bg-blue-900/30' : 'bg-purple-100 dark:bg-purple-900/30';
   const accentBorder = isEmployee ? 'border-blue-300 dark:border-blue-700' : 'border-purple-300 dark:border-purple-700';
 
@@ -46,6 +47,7 @@ export function SavingsPage({ userMode = 'student' }: SavingsPageProps) {
   const [transactions, setTransactions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [sweeping, setSweeping] = useState(false);
+  const [isCreatingGoal, setIsCreatingGoal] = useState(false);
 
   // Month & Year Filter States
   const currentMonthIndex = new Date().getMonth();
@@ -131,10 +133,16 @@ export function SavingsPage({ userMode = 'student' }: SavingsPageProps) {
       const tDate = new Date(t.date);
       
       if (tDate.getMonth() === selectedMonth && tDate.getFullYear() === selectedYear) {
-        if (t.type === 'expense') {
+        if (t.type === 'expense' || t.type === 'sweep' || t.type === 'savings_transfer') {
           monthlySpent += amount;
           
-          if (t.category === 'Savings Sweep' || t.category === 'Manual Savings') {
+          if (
+            t.category === 'Savings Sweep' ||
+            t.category === 'Manual Savings' ||
+            t.category === 'Savings' ||
+            t.category === 'Savings Transfer' ||
+            t.type === 'sweep'
+          ) {
             savedSum += amount;
           } else if (t.category === 'Savings Refund') {
             savedSum += amount; // refund amount is negative, so it correctly reduces savedSum
@@ -143,9 +151,22 @@ export function SavingsPage({ userMode = 'student' }: SavingsPageProps) {
       }
     });
 
+    const totalSweptToGoals = goals.reduce(
+      (acc: number, goal: any) =>
+        acc +
+        Math.min(
+          Number(goal.currentAmount ?? goal.current_amount ?? 0),
+          Number(goal.targetAmount ?? goal.target_amount ?? 0) || Infinity
+        ),
+      0
+    );
+
+    const effectiveSavedThisMonth = Math.max(0, Math.max(savedSum, totalSweptToGoals));
+    const effectiveMonthlySpent = monthlySpent + (savedSum === 0 ? totalSweptToGoals : 0);
+
     return {
-      unspentBudget: Math.max(0, totalBudget - monthlySpent),
-      savedThisMonth: Math.max(0, savedSum)
+      unspentBudget: Math.max(0, totalBudget - effectiveMonthlySpent),
+      savedThisMonth: effectiveSavedThisMonth,
     };
   }, [budgets, transactions, goals, selectedMonth, selectedYear]);
 
@@ -186,8 +207,10 @@ export function SavingsPage({ userMode = 'student' }: SavingsPageProps) {
   };
 
   const handleCreateGoal = async () => {
+    if (isCreatingGoal) return;
     if (!newName || !newTarget) return toast.error("Please fill in name and target");
     try {
+      setIsCreatingGoal(true);
       await addSavingsGoal({
         name: newName,
         targetAmount: Number(newTarget),
@@ -200,7 +223,10 @@ export function SavingsPage({ userMode = 'student' }: SavingsPageProps) {
       setNewEmoji("🎯");
       setNewPriority(100);
       setShowAddModal(false);
-      await loadData();
+      await Promise.all([
+        loadData(),
+        queryClient.invalidateQueries({ queryKey: ["savings"] }),
+      ]);
 
       // Success Modal
       setModalConfig({
@@ -214,6 +240,8 @@ export function SavingsPage({ userMode = 'student' }: SavingsPageProps) {
       });
     } catch (error) {
       toast.error("Failed to create goal ❌");
+    } finally {
+      setIsCreatingGoal(false);
     }
   };
 
@@ -275,11 +303,41 @@ export function SavingsPage({ userMode = 'student' }: SavingsPageProps) {
   };
 
   const handleManualSweep = async () => {
+    const incompleteGoals = goals.filter(
+      (g: any) => (Number(g.currentAmount) || 0) < (Number(g.targetAmount) || 0)
+    );
+
+    if (incompleteGoals.length === 0) {
+      toast.info("All your active savings goals are fully funded! Create a new goal to sweep your unspent budget.");
+      return;
+    }
+
+    const parsedAmount = typeof unspentBudget === 'number'
+      ? unspentBudget
+      : parseFloat(String(unspentBudget || '').replace(/[^0-9.]/g, ''));
+
+    if (!parsedAmount || isNaN(parsedAmount) || parsedAmount <= 0) {
+      toast.error("Please enter or select a valid sweep amount greater than ₹0.");
+      return;
+    }
+
+    const targetGoal = incompleteGoals[0];
+
     try {
       setSweeping(true);
-      const res = await sweepSavingsGoals();
+      const res = await sweepSavingsGoals({
+        goalId: targetGoal._id || targetGoal.id,
+        amount: Number(parsedAmount),
+        sweepAmount: Number(parsedAmount),
+      });
       if (res.data && res.data.success) {
-        await loadData();
+        await Promise.all([
+          loadData(),
+          queryClient.invalidateQueries({ queryKey: ["savings"] }),
+          queryClient.invalidateQueries({ queryKey: ["budgets"] }),
+          queryClient.invalidateQueries({ queryKey: ["transactions"] }),
+          queryClient.invalidateQueries({ queryKey: ["userProfile"] }),
+        ]);
         const sweptCount = res.data.transferred ? res.data.transferred.length : 0;
         
         if (sweptCount > 0) {
@@ -303,8 +361,13 @@ export function SavingsPage({ userMode = 'student' }: SavingsPageProps) {
         toast.error(res.data.message || "Sweep failed ❌");
       }
     } catch (error: any) {
-      console.error("Sweep Error:", error);
-      toast.error(error?.response?.data?.message || "Failed to sweep unspent budget ❌");
+      console.error("Sweep Error:", error?.response?.data || error);
+      toast.error(
+        error?.response?.data?.error ||
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to sweep unspent budget ❌"
+      );
     } finally {
       setSweeping(false);
     }
@@ -349,7 +412,7 @@ export function SavingsPage({ userMode = 'student' }: SavingsPageProps) {
           {/* New Goal Button */}
           <Button
             onClick={() => setShowAddModal(true)}
-            className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-semibold rounded-xl"
+            className="bg-gradient-to-r from-[var(--accent)] to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-semibold rounded-xl"
           >
             <Plus className="w-4 h-4 mr-2" />
             New Goal
@@ -379,10 +442,14 @@ export function SavingsPage({ userMode = 'student' }: SavingsPageProps) {
           </div>
           <Button
             onClick={handleManualSweep}
-            disabled={sweeping || unspentBudget <= 0}
-            className="bg-purple-600 hover:bg-purple-700 text-white border-0 px-4 py-2.5 text-xs font-semibold rounded-xl shadow-md active:scale-95 transition-transform"
+            disabled={sweeping || unspentBudget <= 0 || goals.filter((g: any) => (Number(g.currentAmount) || 0) < (Number(g.targetAmount) || 0)).length === 0}
+            className="bg-[var(--accent)] hover:bg-purple-700 text-white border-0 px-4 py-2.5 text-xs font-semibold rounded-xl shadow-md active:scale-95 transition-transform"
           >
-            {sweeping ? "Sweeping..." : "Sweep to Goal"}
+            {sweeping
+              ? "Sweeping..."
+              : goals.length > 0 && goals.filter((g: any) => (Number(g.currentAmount) || 0) < (Number(g.targetAmount) || 0)).length === 0
+              ? "All Goals Completed 🎉"
+              : "Sweep to Goal"}
           </Button>
           <div className="absolute right-0 bottom-0 w-32 h-32 bg-blue-500/5 rounded-full blur-2xl pointer-events-none" />
         </Card>
@@ -408,7 +475,7 @@ export function SavingsPage({ userMode = 'student' }: SavingsPageProps) {
               <div className="absolute top-6 right-6 flex items-center gap-2">
                 <button
                   onClick={() => handleEditGoalClick(goal)}
-                  className="text-gray-400 dark:text-gray-500 hover:text-purple-600 dark:hover:text-purple-400 transition-colors p-1"
+                  className="text-gray-400 dark:text-gray-500 hover:text-[var(--accent)] dark:hover:text-[var(--accent)] transition-colors p-1"
                   title="Edit Goal"
                 >
                   <Pencil className="w-4 h-4" />
@@ -424,9 +491,9 @@ export function SavingsPage({ userMode = 'student' }: SavingsPageProps) {
 
               {/* Title & priority block */}
               <div className="flex items-center gap-4 mb-6">
-                <div className="w-16 h-16 rounded-2xl bg-purple-600/20 dark:bg-purple-500/20 flex items-center justify-center flex-shrink-0 text-white text-3xl">
+                <div className="w-16 h-16 rounded-2xl bg-[var(--accent)]/20 dark:bg-purple-500/20 flex items-center justify-center flex-shrink-0 text-white text-3xl">
                   {hasCustomIcon ? (
-                    <CategoryIcon name={iconName} size={30} className="text-purple-600 dark:text-purple-400" />
+                    <CategoryIcon name={iconName} size={30} className="text-[var(--accent)] dark:text-[var(--accent)]" />
                   ) : (
                     goal.emoji || "🎯"
                   )}
@@ -434,7 +501,7 @@ export function SavingsPage({ userMode = 'student' }: SavingsPageProps) {
                 <div>
                   <h3 className="font-bold text-gray-900 dark:text-white text-lg leading-tight capitalize">{goal.name}</h3>
                   <p className="text-xs text-gray-500 dark:text-gray-400 mt-1.5 font-medium">
-                    ₹{current.toLocaleString()} saved • {goal.priorityWeight !== undefined ? goal.priorityWeight : 100}% Priority
+                    ₹{Math.min(current, target).toLocaleString()} saved • {goal.priorityWeight !== undefined ? goal.priorityWeight : 100}% Priority
                   </p>
                 </div>
               </div>
@@ -443,7 +510,7 @@ export function SavingsPage({ userMode = 'student' }: SavingsPageProps) {
               <div className="space-y-3 mb-6">
                 <Progress
                   value={percentage}
-                  className="h-2 bg-gray-100 dark:bg-gray-700 [&>div]:bg-gradient-to-r [&>div]:from-purple-500 [&>div]:to-blue-500"
+                  className="h-2 bg-gray-100 dark:bg-gray-700 [&>div]:bg-gradient-to-r [&>div]:from-[var(--accent)] [&>div]:to-blue-500"
                 />
                 <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400">
                   <span>{Math.round(percentage)}% complete</span>
@@ -460,7 +527,7 @@ export function SavingsPage({ userMode = 'student' }: SavingsPageProps) {
                     <span>₹{remaining.toLocaleString()} more to reach your goal! {goal.emoji || "🎯"}</span>
                     <button
                       onClick={() => setShowContributeModal(goal._id || goal.id)}
-                      className="ml-auto text-purple-600 dark:text-purple-400 font-semibold hover:underline"
+                      className="ml-auto text-[var(--accent)] dark:text-[var(--accent)] font-semibold hover:underline"
                     >
                       Add Money
                     </button>
@@ -476,9 +543,9 @@ export function SavingsPage({ userMode = 'student' }: SavingsPageProps) {
         {/* Add New Goal Card placeholder */}
         <Card 
           onClick={() => setShowAddModal(true)}
-          className="p-6 bg-transparent dark:bg-gray-800/10 backdrop-blur-sm border-2 border-dashed border-gray-300 dark:border-gray-700 hover:border-purple-500 dark:hover:border-purple-500 transition-all cursor-pointer rounded-2xl flex flex-col items-center justify-center gap-4 min-h-[200px]"
+          className="p-6 bg-transparent dark:bg-gray-800/10 backdrop-blur-sm border-2 border-dashed border-gray-300 dark:border-gray-700 hover:border-[var(--accent-border)] dark:hover:border-[var(--accent-border)] transition-all cursor-pointer rounded-2xl flex flex-col items-center justify-center gap-4 min-h-[200px]"
         >
-          <div className="w-16 h-16 bg-purple-600/10 dark:bg-purple-900/30 rounded-2xl flex items-center justify-center text-purple-600 dark:text-purple-400">
+          <div className="w-16 h-16 bg-[var(--accent)]/10 dark:bg-purple-900/30 rounded-2xl flex items-center justify-center text-[var(--accent)] dark:text-[var(--accent)]">
             <Plus className="w-8 h-8" />
           </div>
           <div className="text-center">
@@ -591,7 +658,7 @@ export function SavingsPage({ userMode = 'student' }: SavingsPageProps) {
                     variant="ghost"
                     size="sm"
                     onClick={() => setNewPriority(0)}
-                    className="text-xs text-purple-600 hover:text-purple-700 dark:text-purple-400 dark:hover:text-purple-300 h-auto p-0"
+                    className="text-xs text-[var(--accent)] hover:text-purple-700 dark:text-[var(--accent)] dark:hover:text-purple-300 h-auto p-0"
                   >
                     Set Later (0%)
                   </Button>
@@ -629,10 +696,12 @@ export function SavingsPage({ userMode = 'student' }: SavingsPageProps) {
               </div>
 
               <Button
+                type="button"
+                disabled={isCreatingGoal}
                 onClick={handleCreateGoal}
                 className={`w-full bg-gradient-to-r ${accentGradient} text-white font-semibold`}
               >
-                Create Goal
+                {isCreatingGoal ? "Creating..." : "Create Goal"}
               </Button>
             </div>
           </Card>
@@ -680,7 +749,7 @@ export function SavingsPage({ userMode = 'student' }: SavingsPageProps) {
                     variant="ghost"
                     size="sm"
                     onClick={() => setEditPriority(0)}
-                    className="text-xs text-purple-600 hover:text-purple-700 dark:text-purple-400 dark:hover:text-purple-300 h-auto p-0"
+                    className="text-xs text-[var(--accent)] hover:text-purple-700 dark:text-[var(--accent)] dark:hover:text-purple-300 h-auto p-0"
                   >
                     Set Later (0%)
                   </Button>

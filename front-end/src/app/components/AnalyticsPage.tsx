@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import { Card } from "./ui/card";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
@@ -9,7 +9,7 @@ import {
   BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from 'recharts';
 import { categories } from "../data/mockData";
-import { getTransactions, getBudgets } from "../../api/services";
+import { useTransactions, useBudgets } from "../hooks/useAppQueries";
 
 interface AnalyticsPageProps {
   userMode?: string;
@@ -17,37 +17,23 @@ interface AnalyticsPageProps {
 
 export function AnalyticsPage({ userMode = 'student' }: AnalyticsPageProps) {
   const isEmployee = userMode === 'employee';
-  const headerGradient = isEmployee ? 'from-blue-500 to-cyan-500' : 'from-purple-500 to-blue-500';
+  const headerGradient = isEmployee ? 'from-blue-500 to-cyan-500' : 'from-[var(--accent)] to-blue-500';
   const headerLight = isEmployee ? 'text-blue-100' : 'text-purple-100';
-  const spinnerColor = isEmployee ? 'text-blue-600' : 'text-purple-600';
+  const spinnerColor = isEmployee ? 'text-blue-600' : 'text-[var(--accent)]';
   const barColor = isEmployee ? '#3b82f6' : '#8b5cf6';
   const barLightColor = isEmployee ? '#bfdbfe' : '#e9d5ff';
 
-  const [transactions, setTransactions] = useState<any[]>([]);
-  const [totalBudget, setTotalBudget] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const { data: transactions = [], isLoading: txLoading } = useTransactions();
+  const { data: budgetData = [], isLoading: budgetLoading } = useBudgets();
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [transRes, budgetRes] = await Promise.all([
-          getTransactions(),
-          getBudgets()
-        ]);
+  const totalBudget = useMemo(() => {
+    const globalBudget = budgetData.find((b: any) => b.category?.toLowerCase() === "general");
+    return globalBudget
+      ? (Number(globalBudget.amount) || Number(globalBudget.limit) || 0)
+      : budgetData.reduce((sum: number, b: any) => sum + (Number(b.amount) || Number(b.limit) || 0), 0);
+  }, [budgetData]);
 
-        setTransactions(Array.isArray(transRes.data) ? transRes.data : []);
-        const budgetData = Array.isArray(budgetRes.data) ? budgetRes.data : [];
-        const globalBudget = budgetData.find((b: any) => b.category?.toLowerCase() === "general");
-        const total = globalBudget ? (Number(globalBudget.amount) || Number(globalBudget.limit) || 0) : budgetData.reduce((sum: number, b: any) => sum + (Number(b.amount) || Number(b.limit) || 0), 0);
-        setTotalBudget(total);
-      } catch (err) {
-        console.error("Failed to fetch analytics data", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
-  }, []);
+  const loading = (txLoading || budgetLoading) && transactions.length === 0;
 
   const {
     categoryData, monthlyComparison, topCategories,

@@ -35,7 +35,7 @@ export function SplashScreen({ onComplete, userMode = 'student' }: SplashScreenP
         initial={{ opacity: 0, scale: 0.5 }}
         animate={{ opacity: 0.15, scale: 1 }}
         transition={{ duration: 1.5, ease: "easeOut" }}
-        className={`absolute w-[500px] h-[500px] ${isEmployee ? 'bg-blue-600' : 'bg-purple-600'} rounded-full blur-[120px]`}
+        className={`absolute w-[500px] h-[500px] ${isEmployee ? 'bg-blue-600' : 'bg-[var(--accent)]'} rounded-full blur-[120px]`}
       />
       
       <div className="relative flex flex-col items-center">
@@ -51,7 +51,7 @@ export function SplashScreen({ onComplete, userMode = 'student' }: SplashScreenP
                 damping: 20,
                 duration: 0.8 
               }}
-              className={`w-24 h-24 bg-gradient-to-br ${isEmployee ? 'from-blue-500 to-cyan-500' : 'from-purple-500 to-blue-500'} rounded-2xl flex items-center justify-center shadow-2xl ${isEmployee ? 'shadow-blue-500/20' : 'shadow-purple-500/20'} mb-8`}
+              className={`w-24 h-24 bg-gradient-to-br ${isEmployee ? 'from-blue-500 to-cyan-500' : 'from-[var(--accent)] to-blue-500'} rounded-2xl flex items-center justify-center shadow-2xl ${isEmployee ? 'shadow-blue-500/20' : 'shadow-purple-500/20'} mb-8`}
             >
               <Wallet className="w-12 h-12 text-white" />
             </motion.div>
@@ -82,7 +82,7 @@ export function SplashScreen({ onComplete, userMode = 'student' }: SplashScreenP
                 initial={{ y: 20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ duration: 0.5, ease: "easeOut" }}
-                className={`${isEmployee ? 'text-blue-400' : 'text-purple-400'} font-medium tracking-wide`}
+                className={`${isEmployee ? 'text-blue-400' : 'text-[var(--accent)]'} font-medium tracking-wide`}
               >
                 Spend Smart, Save Smarter
               </motion.p>

@@ -23,7 +23,7 @@ export function TutorialOverlay({ onComplete, onNavigate, userMode }: TutorialOv
 
   const theme = isEmployee 
     ? { gradient: 'from-blue-600 to-cyan-600', text: 'text-blue-600' }
-    : { gradient: 'from-purple-600 to-blue-600', text: 'text-purple-600' };
+    : { gradient: 'from-[var(--accent)] to-blue-600', text: 'text-[var(--accent)]' };
 
   const steps: Step[] = [
     {

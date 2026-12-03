@@ -163,7 +163,7 @@ export function ContactUsPage({ onNavigate, userMode = "student" }: ContactUsPag
 
   const contactMethods = [
     {
-      icon: <Mail className={`w-6 h-6 ${isEmp ? 'text-blue-600' : 'text-purple-600'}`} />,
+      icon: <Mail className={`w-6 h-6 ${isEmp ? 'text-blue-600' : 'text-[var(--accent)]'}`} />,
       title: "Email Us",
       value: "campusspend@gmail.com",
       description: "Our support team usually responds within 24 hours.",
@@ -203,10 +203,10 @@ export function ContactUsPage({ onNavigate, userMode = "student" }: ContactUsPag
               </Button>
               <div className="h-6 w-px bg-gray-300 dark:bg-gray-700" />
               <div className="flex items-center gap-3">
-                <div className={`w-8 h-8 bg-gradient-to-br ${isEmp ? 'from-blue-500 to-cyan-500' : 'from-purple-500 to-blue-500'} rounded-lg flex items-center justify-center`}>
+                <div className={`w-8 h-8 bg-gradient-to-br ${isEmp ? 'from-blue-500 to-cyan-500' : 'from-[var(--accent)] to-blue-500'} rounded-lg flex items-center justify-center`}>
                   <Wallet className="w-5 h-5 text-white" />
                 </div>
-                <span className={`text-lg font-bold bg-gradient-to-r ${isEmp ? 'from-blue-600 to-cyan-600' : 'from-purple-600 to-blue-600'} bg-clip-text text-transparent`}>
+                <span className={`text-lg font-bold bg-gradient-to-r ${isEmp ? 'from-blue-600 to-cyan-600' : 'from-[var(--accent)] to-blue-600'} bg-clip-text text-transparent`}>
                   {isEmp ? 'CampusSpend Pro' : 'CampusSpend'}
                 </span>
               </div>
@@ -250,7 +250,7 @@ export function ContactUsPage({ onNavigate, userMode = "student" }: ContactUsPag
                       </div>
                       <div>
                         <h3 className="font-bold text-gray-900 dark:text-white mb-1">{method.title}</h3>
-                        <a href={method.link} className={`${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-purple-600 dark:text-purple-400'} font-medium hover:underline block mb-1`}>
+                        <a href={method.link} className={`${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--accent)] dark:text-[var(--accent)]'} font-medium hover:underline block mb-1`}>
                           {method.value}
                         </a>
                         <p className="text-sm text-gray-600 dark:text-gray-400">{method.description}</p>
@@ -260,7 +260,7 @@ export function ContactUsPage({ onNavigate, userMode = "student" }: ContactUsPag
                 ))}
               </div>
 
-              <Card className={`p-8 border-0 shadow-lg bg-gradient-to-br ${isEmp ? 'from-blue-600 to-cyan-600' : 'from-purple-600 to-blue-600'} text-white overflow-hidden relative group`}>
+              <Card className={`p-8 border-0 shadow-lg bg-gradient-to-br ${isEmp ? 'from-blue-600 to-cyan-600' : 'from-[var(--accent)] to-blue-600'} text-white overflow-hidden relative group`}>
                 <div className="relative z-10">
                   <h3 className="text-xl font-bold mb-4">Connect on Social</h3>
                   <p className={`${isEmp ? 'text-blue-50' : 'text-purple-50'} mb-6 text-sm`}>Follow us for financial tips, updates, and student stories.</p>
@@ -352,7 +352,7 @@ export function ContactUsPage({ onNavigate, userMode = "student" }: ContactUsPag
                       ) : (
                         <>
                           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
-                            <MessageSquare className={`w-6 h-6 ${isEmp ? 'text-blue-600' : 'text-purple-600'}`} />
+                            <MessageSquare className={`w-6 h-6 ${isEmp ? 'text-blue-600' : 'text-[var(--accent)]'}`} />
                             Send a Message
                           </h2>
                           <form onSubmit={handleSubmit} className="space-y-6">
@@ -362,7 +362,7 @@ export function ContactUsPage({ onNavigate, userMode = "student" }: ContactUsPag
                                 <Input
                                   required
                                   placeholder="Rahul Kumar"
-                                  className="h-12 bg-gray-50 dark:bg-gray-700/50 border-gray-200 dark:border-gray-700 focus:border-purple-500"
+                                  className="h-12 bg-gray-50 dark:bg-gray-700/50 border-gray-200 dark:border-gray-700 focus:border-[var(--accent-border)]"
                                   value={formData.name}
                                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                                 />
@@ -373,7 +373,7 @@ export function ContactUsPage({ onNavigate, userMode = "student" }: ContactUsPag
                                   required
                                   type="email"
                                   placeholder="name@email.com"
-                                  className="h-12 bg-gray-50 dark:bg-gray-700/50 border-gray-200 dark:border-gray-700 focus:border-purple-500"
+                                  className="h-12 bg-gray-50 dark:bg-gray-700/50 border-gray-200 dark:border-gray-700 focus:border-[var(--accent-border)]"
                                   value={formData.email}
                                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                                 />
@@ -383,7 +383,7 @@ export function ContactUsPage({ onNavigate, userMode = "student" }: ContactUsPag
                             <div className="space-y-2">
                               <label className="text-sm font-semibold text-gray-700 dark:text-gray-300 ml-1">Subject</label>
                               <select
-                                className="w-full h-12 px-3 rounded-md bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-700 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 text-sm outline-none transition-all dark:text-white"
+                                className="w-full h-12 px-3 rounded-md bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-700 focus:border-[var(--accent-border)] focus:ring-2 focus:ring-purple-500/20 text-sm outline-none transition-all dark:text-white"
                                 value={formData.subject}
                                 onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                               >
@@ -400,7 +400,7 @@ export function ContactUsPage({ onNavigate, userMode = "student" }: ContactUsPag
                               <Textarea
                                 required
                                 placeholder="How can we help you today?"
-                                className="min-h-[160px] bg-gray-50 dark:bg-gray-700/50 border-gray-200 dark:border-gray-700 focus:border-purple-500"
+                                className="min-h-[160px] bg-gray-50 dark:bg-gray-700/50 border-gray-200 dark:border-gray-700 focus:border-[var(--accent-border)]"
                                 value={formData.message}
                                 onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                               />
@@ -409,7 +409,7 @@ export function ContactUsPage({ onNavigate, userMode = "student" }: ContactUsPag
                             <Button
                               type="submit"
                               disabled={isSubmitting}
-                              className={`w-full h-14 bg-gradient-to-r ${isEmp ? 'from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 shadow-blue-500/25' : 'from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 shadow-purple-500/25'} text-lg font-bold shadow-lg text-white rounded-xl`}
+                              className={`w-full h-14 bg-gradient-to-r ${isEmp ? 'from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 shadow-blue-500/25' : 'from-[var(--accent)] to-blue-600 hover:from-purple-700 hover:to-blue-700 shadow-purple-500/25'} text-lg font-bold shadow-lg text-white rounded-xl`}
                             >
                               {isSubmitting ? (
                                 <div className="flex items-center gap-2">
@@ -439,13 +439,13 @@ export function ContactUsPage({ onNavigate, userMode = "student" }: ContactUsPag
                   >
                     <Card className="p-8 border-0 shadow-xl bg-white/90 dark:bg-gray-800/90 backdrop-blur-md">
                       <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
-                        <Inbox className={`w-6 h-6 ${isEmp ? 'text-blue-600' : 'text-purple-600'}`} />
+                        <Inbox className={`w-6 h-6 ${isEmp ? 'text-blue-600' : 'text-[var(--accent)]'}`} />
                         My Support Tickets
                       </h2>
 
                       {ticketsLoading ? (
                         <div className="py-20 text-center space-y-4">
-                          <div className="w-10 h-10 border-4 border-t-purple-500 border-purple-500/20 rounded-full animate-spin mx-auto"></div>
+                          <div className="w-10 h-10 border-4 border-t-purple-500 border-[var(--accent-border)]/20 rounded-full animate-spin mx-auto"></div>
                           <p className="text-gray-500 dark:text-gray-400 text-sm">Fetching support tickets...</p>
                         </div>
                       ) : tickets.length === 0 ? (
@@ -585,7 +585,7 @@ export function ContactUsPage({ onNavigate, userMode = "student" }: ContactUsPag
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <div className="flex justify-center items-center gap-2 mb-4">
-              <div className={`w-8 h-8 bg-gradient-to-br ${isEmp ? 'from-blue-500 to-cyan-500' : 'from-purple-500 to-blue-500'} rounded-lg flex items-center justify-center`}>
+              <div className={`w-8 h-8 bg-gradient-to-br ${isEmp ? 'from-blue-500 to-cyan-500' : 'from-[var(--accent)] to-blue-500'} rounded-lg flex items-center justify-center`}>
                 <Wallet className="w-5 h-5 text-white" />
               </div>
               <span className="font-bold text-white">{isEmp ? 'CampusSpend Pro' : 'CampusSpend'}</span>

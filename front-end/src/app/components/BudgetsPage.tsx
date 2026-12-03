@@ -32,7 +32,9 @@ const RenderCategoryIcon = ({ iconName }: { iconName: string }) => {
 import { motion, AnimatePresence } from "motion/react";
 
 // ✅ Import API services
-import { getBudgets, addBudget, updateBudget, deleteBudget, getTransactions, getUserProfile } from "../../api/services";
+import { addBudget, updateBudget, deleteBudget } from "../../api/services";
+import { useBudgets, useTransactions, queryKeys } from "../hooks/useAppQueries";
+import { useQueryClient } from "@tanstack/react-query";
 import { getCategoryIcon, getCategoryColor } from "../data/mockData";
 import { toast } from "sonner";
 import { CustomModal } from "./CustomModal";
@@ -43,17 +45,18 @@ interface BudgetsPageProps {
 
 export function BudgetsPage({ userMode = 'student' }: BudgetsPageProps) {
   const isEmployee = userMode === 'employee';
-  const gradient = isEmployee ? 'from-blue-600 to-cyan-600' : 'from-purple-600 to-blue-600';
-  const accentText = isEmployee ? 'text-blue-600 dark:text-blue-400' : 'text-purple-600 dark:text-purple-400';
+  const gradient = isEmployee ? 'from-blue-600 to-cyan-600' : 'from-[var(--accent)] to-blue-600';
+  const accentText = isEmployee ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--accent)] dark:text-[var(--accent)]';
   const accentBg = isEmployee ? 'bg-blue-100 dark:bg-blue-900/30' : 'bg-purple-100 dark:bg-purple-900/30';
   const accentLight = isEmployee ? 'text-blue-100' : 'text-purple-100';
-  const btnWhiteText = isEmployee ? 'text-blue-600' : 'text-purple-600';
+  const btnWhiteText = isEmployee ? 'text-blue-600' : 'text-[var(--accent)]';
   const progressBg = isEmployee ? 'bg-blue-800' : 'bg-purple-800';
 
-  const [budgets, setBudgets] = useState<any[]>([]);
-  const [transactions, setTransactions] = useState<any[]>([]);
+  const qc = useQueryClient();
+  const { data: budgets = [], isLoading: budgetsLoading } = useBudgets();
+  const { data: transactions = [], isLoading: txLoading } = useTransactions();
   const [budgetModel] = useState<'new'>('new');
-  const [loading, setLoading] = useState(true);
+  const loading = (budgetsLoading || txLoading) && budgets.length === 0 && transactions.length === 0;
 
   // Modal State
   const [showAddModal, setShowAddModal] = useState(false);
@@ -81,28 +84,11 @@ export function BudgetsPage({ userMode = 'student' }: BudgetsPageProps) {
   });
 
   const loadData = async () => {
-    try {
-      setLoading(true);
-      const [budgetRes, transRes, profileRes] = await Promise.all([
-        getBudgets(),
-        getTransactions(),
-        getUserProfile()
-      ]);
-
-      setBudgets(Array.isArray(budgetRes.data) ? budgetRes.data : []);
-      setTransactions(Array.isArray(transRes.data) ? transRes.data : []);
-
-    } catch (error) {
-      console.error("Failed to load budgets", error);
-      // Fallback
-    } finally {
-      setLoading(false);
-    }
+    await Promise.all([
+      qc.invalidateQueries({ queryKey: queryKeys.budgets }),
+      qc.invalidateQueries({ queryKey: queryKeys.transactions }),
+    ]);
   };
-
-  useEffect(() => {
-    loadData();
-  }, []);
 
   const getCategorySpending = (catName: string) => {
     if (!transactions || transactions.length === 0) return 0;

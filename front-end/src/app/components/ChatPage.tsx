@@ -117,7 +117,7 @@ export function ChatPage() {
       {/* Header */}
       <div id="tutorial-chat-header" className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-[var(--accent-border)] flex items-center justify-center shadow-lg shadow-indigo-500/20">
             <Bot className="w-6 h-6 text-white" />
           </div>
           <div>
@@ -150,7 +150,7 @@ export function ChatPage() {
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-sm ${
                     msg.role === "user" 
                       ? "bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600" 
-                      : "bg-purple-100 dark:bg-purple-900/30 text-purple-600"
+                      : "bg-purple-100 dark:bg-purple-900/30 text-[var(--accent)]"
                   }`}>
                     {msg.role === "user" ? <User size={16} /> : <Bot size={16} />}
                   </div>
@@ -200,7 +200,7 @@ export function ChatPage() {
             <Button 
               onClick={() => handleSend(input)} 
               disabled={!input.trim() || isLoading}
-              className="w-12 h-12 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white shadow-lg shadow-indigo-500/25 shrink-0"
+              className="w-12 h-12 rounded-xl bg-gradient-to-r from-indigo-500 to-[var(--accent-border)] hover:from-indigo-600 hover:to-purple-700 text-white shadow-lg shadow-indigo-500/25 shrink-0"
             >
               <Send size={18} />
             </Button>

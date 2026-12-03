@@ -163,7 +163,7 @@ export function OfflineOverlay() {
           <Button
             onClick={handleRetry}
             disabled={isRetrying}
-            className="w-full h-12 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 disabled:from-purple-600/50 disabled:to-blue-600/50 text-white rounded-2xl font-bold text-base flex items-center justify-center gap-2 shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 transition-all duration-300 transform active:scale-95"
+            className="w-full h-12 bg-gradient-to-r from-[var(--accent)] to-blue-600 hover:from-purple-700 hover:to-blue-700 disabled:from-[var(--accent)]/50 disabled:to-blue-600/50 text-white rounded-2xl font-bold text-base flex items-center justify-center gap-2 shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 transition-all duration-300 transform active:scale-95"
           >
             <RefreshCw className={`w-5 h-5 ${isRetrying ? 'animate-spin' : ''}`} />
             {isRetrying ? 'Checking connection...' : 'Retry'}

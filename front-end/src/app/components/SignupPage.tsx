@@ -27,12 +27,12 @@ export function SignupPage({ onNavigate }: SignupPageProps) {
   const [loading, setLoading] = useState(false);
 
   const isEmp = userMode === 'employee';
-  const gradient = isEmp ? 'from-blue-600 to-cyan-600' : 'from-purple-600 to-blue-600';
+  const gradient = isEmp ? 'from-blue-600 to-cyan-600' : 'from-[var(--accent)] to-blue-600';
   const gradientHover = isEmp ? 'hover:from-blue-700 hover:to-cyan-700' : 'hover:from-purple-700 hover:to-blue-700';
-  const iconGradient = isEmp ? 'from-blue-500 to-cyan-500' : 'from-purple-500 to-blue-500';
-  const accentText = isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-purple-600 dark:text-purple-400';
+  const iconGradient = isEmp ? 'from-blue-500 to-cyan-500' : 'from-[var(--accent)] to-blue-500';
+  const accentText = isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--accent)] dark:text-[var(--accent)]';
   const accentHover = isEmp ? 'hover:text-blue-700 dark:hover:text-blue-300' : 'hover:text-purple-700 dark:hover:text-purple-300';
-  const focusRing = isEmp ? 'focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:focus:ring-blue-800' : 'focus:border-purple-500 focus:ring-2 focus:ring-purple-200 dark:focus:ring-purple-800';
+  const focusRing = isEmp ? 'focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:focus:ring-blue-800' : 'focus:border-[var(--accent-border)] focus:ring-2 focus:ring-purple-200 dark:focus:ring-purple-800';
   const brandName = isEmp ? 'CampusSpend Pro' : 'CampusSpend';
   const bgGradient = isEmp ? 'from-blue-50 via-cyan-50 to-green-50' : 'from-purple-50 via-blue-50 to-green-50';
 
@@ -377,11 +377,11 @@ export function SignupPage({ onNavigate }: SignupPageProps) {
                   type="button"
                   onClick={() => setUserMode("student")}
                   className={`p-4 rounded-xl border-2 transition-all flex flex-col items-center gap-2 ${userMode === "student"
-                    ? "border-purple-500 bg-purple-50 dark:bg-purple-900/30"
+                    ? "border-[var(--accent-border)] bg-purple-50 dark:bg-purple-900/30"
                     : "border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500"
                     }`}
                 >
-                  <GraduationCap className={`w-7 h-7 ${userMode === "student" ? "text-purple-600 dark:text-purple-400" : "text-gray-400"}`} />
+                  <GraduationCap className={`w-7 h-7 ${userMode === "student" ? "text-[var(--accent)] dark:text-[var(--accent)]" : "text-gray-400"}`} />
                   <span className={`text-sm font-semibold ${userMode === "student" ? "text-purple-700 dark:text-purple-300" : "text-gray-500 dark:text-gray-400"}`}>Student</span>
                 </button>
                 <button
@@ -427,7 +427,7 @@ export function SignupPage({ onNavigate }: SignupPageProps) {
             Already have an account?{" "}
             <button
               onClick={() => onNavigate("login")}
-              className="text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 font-semibold"
+              className="text-[var(--accent)] dark:text-[var(--accent)] hover:text-purple-700 dark:hover:text-purple-300 font-semibold"
             >
               Sign in
             </button>

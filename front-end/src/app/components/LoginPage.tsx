@@ -21,10 +21,10 @@ export function LoginPage({ onNavigate }: LoginPageProps) {
   const [loading, setLoading] = useState(false);
 
   const isEmp = selectedMode === 'employee';
-  const gradient = isEmp ? 'from-blue-600 to-cyan-600' : 'from-purple-600 to-blue-600';
+  const gradient = isEmp ? 'from-blue-600 to-cyan-600' : 'from-[var(--accent)] to-blue-600';
   const gradientHover = isEmp ? 'hover:from-blue-700 hover:to-cyan-700' : 'hover:from-purple-700 hover:to-blue-700';
-  const iconGradient = isEmp ? 'from-blue-500 to-cyan-500' : 'from-purple-500 to-blue-500';
-  const accentText = isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-purple-600 dark:text-purple-400';
+  const iconGradient = isEmp ? 'from-blue-500 to-cyan-500' : 'from-[var(--accent)] to-blue-500';
+  const accentText = isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--accent)] dark:text-[var(--accent)]';
   const accentHover = isEmp ? 'hover:text-blue-700 dark:hover:text-blue-300' : 'hover:text-purple-700 dark:hover:text-purple-300';
   const brandName = isEmp ? 'CampusSpend Pro' : 'CampusSpend';
 
@@ -118,11 +118,11 @@ export function LoginPage({ onNavigate }: LoginPageProps) {
                   type="button"
                   onClick={() => setSelectedMode("student")}
                   className={`p-3 rounded-xl border-2 transition-all flex items-center gap-2 justify-center ${selectedMode === "student"
-                    ? "border-purple-500 bg-purple-50 dark:bg-purple-900/30"
+                    ? "border-[var(--accent-border)] bg-purple-50 dark:bg-purple-900/30"
                     : "border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500"
                     }`}
                 >
-                  <GraduationCap className={`w-5 h-5 ${selectedMode === "student" ? "text-purple-600 dark:text-purple-400" : "text-gray-400"}`} />
+                  <GraduationCap className={`w-5 h-5 ${selectedMode === "student" ? "text-[var(--accent)] dark:text-[var(--accent)]" : "text-gray-400"}`} />
                   <span className={`text-sm font-semibold ${selectedMode === "student" ? "text-purple-700 dark:text-purple-300" : "text-gray-500 dark:text-gray-400"}`}>Student</span>
                 </button>
                 <button

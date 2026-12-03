@@ -57,8 +57,8 @@ export function AnnouncementsScreen({ onNavigate, userMode = "student" }: Announ
     }
     if (cat === "update" || cat === "feature") {
       return {
-        bg: "bg-purple-500/10 text-purple-500 border-purple-500/20",
-        icon: <Sparkles className="w-4 h-4 text-purple-500" />,
+        bg: "bg-purple-500/10 text-[var(--accent)] border-[var(--accent-border)]/20",
+        icon: <Sparkles className="w-4 h-4 text-[var(--accent)]" />,
         label: "Update"
       };
     }
@@ -89,10 +89,10 @@ export function AnnouncementsScreen({ onNavigate, userMode = "student" }: Announ
               <div className="h-6 w-px bg-gray-300 dark:bg-gray-700" />
             </div>
             <div className="flex items-center gap-3">
-              <div className={`w-8 h-8 bg-gradient-to-br ${isEmp ? 'from-blue-500 to-cyan-500' : 'from-purple-500 to-blue-500'} rounded-lg flex items-center justify-center`}>
+              <div className={`w-8 h-8 bg-gradient-to-br ${isEmp ? 'from-blue-500 to-cyan-500' : 'from-[var(--accent)] to-blue-500'} rounded-lg flex items-center justify-center`}>
                 <Wallet className="w-5 h-5 text-white" />
               </div>
-              <span className={`text-lg font-bold bg-gradient-to-r ${isEmp ? 'from-blue-600 to-cyan-600' : 'from-purple-600 to-blue-600'} bg-clip-text text-transparent`}>
+              <span className={`text-lg font-bold bg-gradient-to-r ${isEmp ? 'from-blue-600 to-cyan-600' : 'from-[var(--accent)] to-blue-600'} bg-clip-text text-transparent`}>
                 {isEmp ? 'CampusSpend Pro' : 'CampusSpend'}
               </span>
             </div>
@@ -104,8 +104,8 @@ export function AnnouncementsScreen({ onNavigate, userMode = "student" }: Announ
       <section className="relative overflow-hidden py-16 lg:py-20 pt-[calc(4rem+var(--safe-area-top))]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <div className={`inline-flex items-center gap-2 px-4 py-2 ${isEmp ? 'bg-blue-100 dark:bg-blue-900/40' : 'bg-purple-100 dark:bg-purple-900/40'} rounded-full mb-6`}>
-            <Megaphone className={`w-4 h-4 ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-purple-600 dark:text-purple-400'}`} />
-            <span className={`text-sm ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-purple-600 dark:text-purple-400'} font-medium`}>Stay Informed</span>
+            <Megaphone className={`w-4 h-4 ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--accent)] dark:text-[var(--accent)]'}`} />
+            <span className={`text-sm ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--accent)] dark:text-[var(--accent)]'} font-medium`}>Stay Informed</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-white mb-4">
             Announcements
@@ -132,7 +132,7 @@ export function AnnouncementsScreen({ onNavigate, userMode = "student" }: Announ
                 exit={{ opacity: 0 }}
                 className="py-20 text-center space-y-4"
               >
-                <div className={`w-10 h-10 border-4 border-t-transparent ${isEmp ? 'border-blue-500' : 'border-purple-500'} rounded-full animate-spin mx-auto`}></div>
+                <div className={`w-10 h-10 border-4 border-t-transparent ${isEmp ? 'border-blue-500' : 'border-[var(--accent-border)]'} rounded-full animate-spin mx-auto`}></div>
                 <p className="text-gray-500 dark:text-gray-400 text-sm">Loading announcements...</p>
               </motion.div>
             ) : announcements.length === 0 ? (
@@ -174,7 +174,7 @@ export function AnnouncementsScreen({ onNavigate, userMode = "student" }: Announ
                     >
                       <Card className="p-6 border-0 shadow-lg bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-700/50 overflow-hidden relative group">
                         {/* Elegant light effect on hover */}
-                        <div className={`absolute top-0 left-0 w-1.5 h-full ${isEmp ? 'bg-gradient-to-b from-blue-500 to-cyan-500' : 'bg-gradient-to-b from-purple-500 to-blue-500'}`} />
+                        <div className={`absolute top-0 left-0 w-1.5 h-full ${isEmp ? 'bg-gradient-to-b from-blue-500 to-cyan-500' : 'bg-gradient-to-b from-[var(--accent)] to-blue-500'}`} />
                         
                         <div className="flex flex-col gap-3">
                           <div className="flex items-center justify-between gap-4">

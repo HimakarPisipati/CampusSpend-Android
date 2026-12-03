@@ -1,5 +1,6 @@
 import API from "./api";
 import { Preferences } from '@capacitor/preferences';
+import { Capacitor } from '@capacitor/core';
 
 const uuid = () => Math.random().toString(36).substring(2, 15);
 
@@ -112,6 +113,9 @@ export const getSavingsGoals = async () => {
     if (isCloud()) return API.get("/savings");
     return { data: await getData("savings") };
 };
+export const rolloverBudget = async (data = {}) => {
+    return API.post("/savings/rollover-budget", data);
+};
 export const addSavingsGoal = async (data) => {
     if (isCloud()) return API.post("/savings", data);
 
@@ -136,9 +140,31 @@ export const deleteSavingsGoal = async (id) => {
     await setData("savings", items.filter(i => i._id !== id));
     return { data: { message: "Deleted" } };
 };
-export const sweepSavingsGoals = async () => {
-    if (isCloud()) return API.post("/savings/sweep");
-    return { data: { message: "Sweeping only supported on cloud storage." } };
+export const sweepSavingsGoals = async (payload = {}) => {
+    if (!isCloud()) {
+        return { data: { message: "Sweeping only supported on cloud storage." } };
+    }
+
+    let token = localStorage.getItem("token");
+    if (!token) {
+        const pref = await Preferences.get({ key: "token" });
+        token = pref?.value || null;
+    }
+
+    if (!token) {
+        throw new Error("Session expired. Please log in again.");
+    }
+
+    const headers = { Authorization: `Bearer ${token}` };
+    if (Capacitor.isNativePlatform()) {
+        console.log("[Sweep Request Mobile]", {
+            url: "/savings/sweep",
+            headers,
+            data: payload,
+        });
+    }
+
+    return API.post("/savings/sweep", payload, { headers });
 };
 
 // ==============================

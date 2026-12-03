@@ -102,16 +102,16 @@ export function DuesPage({ userMode = 'student' }: DuesPageProps) {
             emptyDebt: "debt",
             modalPending: "Pending",
             modalDebt: "Debt",
-            gradientPending: "bg-gradient-to-r from-purple-600 via-purple-500 to-blue-500",
+            gradientPending: "bg-gradient-to-r from-[var(--accent)] via-purple-500 to-blue-500",
             gradientDebt: "bg-gradient-to-r from-red-600 via-red-500 to-orange-500",
-            btnPending: "bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700",
+            btnPending: "bg-gradient-to-r from-[var(--accent)] to-blue-600 hover:from-purple-700 hover:to-blue-700",
             btnDebt: "bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600",
-            tabActivePending: "bg-gradient-to-r from-purple-600 to-blue-600 text-white",
+            tabActivePending: "bg-gradient-to-r from-[var(--accent)] to-blue-600 text-white",
             tabActiveDebt: "bg-gradient-to-r from-red-500 to-orange-500 text-white",
             amountColorPending: "text-green-600",
             amountColorDebt: "text-red-600",
-            settleColorPending: "text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-900/20",
-            paymentSelected: "border-purple-500 bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300",
+            settleColorPending: "text-[var(--accent)] hover:bg-purple-50 dark:hover:bg-purple-900/20",
+            paymentSelected: "border-[var(--accent-border)] bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300",
         };
 
     const loadDues = async () => {
@@ -262,7 +262,7 @@ export function DuesPage({ userMode = 'student' }: DuesPageProps) {
         const lower = name.toLowerCase();
         if (lower.includes("home") || lower.includes("house")) return <Home className="w-5 h-5 text-blue-500" />;
         if (lower.includes("car") || lower.includes("vehicle") || lower.includes("auto")) return <Car className="w-5 h-5 text-cyan-500" />;
-        if (lower.includes("education") || lower.includes("student")) return <GraduationCap className="w-5 h-5 text-purple-500" />;
+        if (lower.includes("education") || lower.includes("student")) return <GraduationCap className="w-5 h-5 text-[var(--accent)]" />;
         return <Landmark className="w-5 h-5 text-blue-500" />;
     };
 
@@ -272,7 +272,7 @@ export function DuesPage({ userMode = 'student' }: DuesPageProps) {
             <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
                 <h2 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
                     {isEmployee && <Landmark className="w-6 h-6 text-blue-500" />}
-                    {!isEmployee && <HandCoins className="w-6 h-6 text-purple-500" />}
+                    {!isEmployee && <HandCoins className="w-6 h-6 text-[var(--accent)]" />}
                     {labels.title}
                 </h2>
             </div>

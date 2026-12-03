@@ -62,7 +62,16 @@ import { CenteredToast } from "./CenteredToast";
 import { categories, getCategoryIcon, getCategoryColor, getCategories } from "../data/mockData";
 
 // ✅ Import backend services (Ensure deleteTransaction is exported from here)
-import { addTransaction, getTransactions, deleteTransaction, updateTransaction, getBudgets, scanReceipt, categorizeExpense } from "../../api/services";
+import { scanReceipt, categorizeExpense } from "../../api/services";
+import {
+  useTransactions,
+  useBudgets,
+  useAddTransaction,
+  useUpdateTransaction,
+  useDeleteTransaction,
+  queryKeys,
+} from "../hooks/useAppQueries";
+import { useQueryClient } from "@tanstack/react-query";
 import { triggerBudgetCheckAfterExpense } from "../utils/budgetNotifier";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -153,14 +162,14 @@ export function TransactionsPage({
 }: TransactionsPageProps) {
   const activeCategories = getCategories(userMode);
   const isEmployee = userMode === 'employee';
-  const gradient = isEmployee ? 'from-blue-500 to-cyan-500' : 'from-purple-500 to-pink-500';
-  const buttonGradient = isEmployee ? 'from-blue-600 to-cyan-600' : 'from-purple-600 to-pink-600';
+  const gradient = isEmployee ? 'from-blue-500 to-cyan-500' : 'from-[var(--accent)] to-pink-500';
+  const buttonGradient = isEmployee ? 'from-blue-600 to-cyan-600' : 'from-[var(--accent)] to-pink-600';
   const [currencySymbol, setCurrencySymbol] = useState("₹");
   const [viewMode, setViewMode] = useState<'list'|'history'>(initialViewMode);
   const [historyMonth, setHistoryMonth] = useState(new Date().getMonth());
   const [historyYear, setHistoryYear] = useState(new Date().getFullYear());
   const gradientHover = isEmployee ? 'hover:from-blue-700 hover:to-cyan-700' : 'hover:from-purple-700 hover:to-blue-700';
-  const paymentSelected = isEmployee ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30' : 'border-purple-500 bg-purple-50 dark:bg-purple-900/30';
+  const paymentSelected = isEmployee ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30' : 'border-[var(--accent-border)] bg-purple-50 dark:bg-purple-900/30';
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingTransaction, setEditingTransaction] = useState<BackendTransaction | null>(null);
   const [filterType, setFilterType] = useState<"all" | "expense" | "income">("all");
@@ -170,8 +179,13 @@ export function TransactionsPage({
   const [isFilterExpanded, setIsFilterExpanded] = useState(false);
 
   // Backend data
-  const [transactions, setTransactions] = useState<BackendTransaction[]>([]);
-  const [loading, setLoading] = useState(true);
+  const qc = useQueryClient();
+  const { data: transactions = [], isLoading: txLoading } = useTransactions();
+  const { data: budgetsData = [] } = useBudgets();
+  const addTxMutation = useAddTransaction();
+  const updateTxMutation = useUpdateTransaction();
+  const deleteTxMutation = useDeleteTransaction();
+  const loading = txLoading && transactions.length === 0;
   const [userData, setUserData] = useState<{ name: string, email: string, _id: string } | null>(null);
   const [globalBudget, setGlobalBudget] = useState(0);
 
@@ -208,21 +222,10 @@ export function TransactionsPage({
   });
 
   const loadTransactions = async () => {
-    try {
-      setLoading(true);
-      const res = await getTransactions();
-      setTransactions(res.data);
-    } catch (err: any) {
-      console.log(err);
-      toast.error(err?.response?.data?.message || "Failed to load transactions ❌");
-    } finally {
-      setLoading(false);
-    }
+    await qc.invalidateQueries({ queryKey: queryKeys.transactions });
   };
 
   useEffect(() => {
-    loadTransactions();
-
     // Fetch User Data from localStorage
     const storedUser = localStorage.getItem("user");
     if (storedUser && storedUser !== "undefined") {
@@ -232,20 +235,12 @@ export function TransactionsPage({
         console.error("Failed to parse user data", err);
       }
     }
-
-    // Fetch Global Budget
-    const fetchBudget = async () => {
-      try {
-        const res = await getBudgets();
-        const budgets = res.data || [];
-        const global = budgets.find((b: any) => b.category === 'General' || b.category === 'Global' || b.category === 'Others');
-        if (global) setGlobalBudget(Number(global.amount));
-      } catch (err) {
-        console.error("Failed to fetch budget for PDF", err);
-      }
-    };
-    fetchBudget();
   }, []);
+
+  useEffect(() => {
+    const global = budgetsData.find((b: any) => b.category === 'General' || b.category === 'Global' || b.category === 'Others');
+    if (global) setGlobalBudget(Number(global.amount));
+  }, [budgetsData]);
 
   // Pre-fill scanned receipt data and show add modal
   useEffect(() => {
@@ -323,10 +318,7 @@ export function TransactionsPage({
       onConfirm: async () => {
         try {
           setModalConfig(prev => ({ ...prev, isOpen: false }));
-          // Optimistically remove from UI first for speed
-          setTransactions((prev) => prev.filter((t) => t._id !== id));
-          // Call backend
-          await deleteTransaction(id);
+          await deleteTxMutation.mutateAsync(id);
 
           // ✅ Sleek Success Notification
           toast.custom((t) => (
@@ -511,7 +503,7 @@ export function TransactionsPage({
         date: parsedDate.toISOString(),
       };
 
-      await addTransaction(payload);
+      await addTxMutation.mutateAsync(payload);
       toast.success("Transaction saved successfully! ✅");
       
       setShowScanModal(false);
@@ -632,11 +624,11 @@ export function TransactionsPage({
 
       if (editingTransaction) {
         // UPDATE existing transaction
-        await updateTransaction(editingTransaction._id, payload);
+        await updateTxMutation.mutateAsync({ id: editingTransaction._id, data: payload });
 
       } else {
         // ADD new transaction
-        await addTransaction(payload);
+        await addTxMutation.mutateAsync(payload);
 
       }
 
@@ -1130,7 +1122,7 @@ export function TransactionsPage({
               onClick={() => setIsFilterExpanded(!isFilterExpanded)}
               className={`relative h-12 w-12 p-0 flex items-center justify-center rounded-xl border-gray-200 dark:border-gray-700 shrink-0 transition-all ${
                 isFilterExpanded 
-                  ? isEmployee ? 'border-blue-500 bg-blue-50/50 text-blue-600 dark:bg-blue-950/30 dark:text-blue-400' : 'border-purple-500 bg-purple-50/50 text-purple-600 dark:bg-purple-950/30 dark:text-purple-400'
+                  ? isEmployee ? 'border-blue-500 bg-blue-50/50 text-blue-600 dark:bg-blue-950/30 dark:text-blue-400' : 'border-[var(--accent-border)] bg-purple-50/50 text-[var(--accent)] dark:bg-purple-950/30 dark:text-[var(--accent)]'
                   : 'bg-white/80 dark:bg-gray-900/80 hover:bg-gray-50 dark:hover:bg-gray-900 text-gray-600 dark:text-gray-400'
               }`}
             >
@@ -1171,7 +1163,7 @@ export function TransactionsPage({
                           onClick={() => setTimeFilter(p.value as any)}
                           className={`px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap border transition-all duration-200 ${
                             isActive
-                              ? isEmployee ? 'bg-blue-600 text-white border-transparent shadow-sm' : 'bg-purple-600 text-white border-transparent shadow-sm'
+                              ? isEmployee ? 'bg-blue-600 text-white border-transparent shadow-sm' : 'bg-[var(--accent)] text-white border-transparent shadow-sm'
                               : 'bg-gray-50/50 dark:bg-gray-900/50 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800'
                           }`}
                         >
@@ -1192,7 +1184,7 @@ export function TransactionsPage({
                       onClick={() => setSelectedCategory("all")}
                       className={`px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap border transition-all duration-200 ${
                         selectedCategory === "all"
-                          ? isEmployee ? 'bg-blue-600 text-white border-transparent shadow-sm' : 'bg-purple-600 text-white border-transparent shadow-sm'
+                          ? isEmployee ? 'bg-blue-600 text-white border-transparent shadow-sm' : 'bg-[var(--accent)] text-white border-transparent shadow-sm'
                           : 'bg-gray-50/50 dark:bg-gray-900/50 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800'
                       }`}
                     >
@@ -1208,7 +1200,7 @@ export function TransactionsPage({
                           onClick={() => setSelectedCategory(cat.name)}
                           className={`px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap border transition-all duration-200 flex items-center gap-1.5 ${
                             isActive
-                              ? isEmployee ? 'bg-blue-600 text-white border-transparent shadow-sm' : 'bg-purple-600 text-white border-transparent shadow-sm'
+                              ? isEmployee ? 'bg-blue-600 text-white border-transparent shadow-sm' : 'bg-[var(--accent)] text-white border-transparent shadow-sm'
                               : 'bg-gray-50/50 dark:bg-gray-900/50 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800'
                           }`}
                         >
@@ -1239,7 +1231,7 @@ export function TransactionsPage({
               animate={{ opacity: 1, y: 0 }}
               className="text-center py-12 px-4 bg-gray-50/30 dark:bg-gray-900/10 rounded-2xl border border-dashed border-gray-200 dark:border-gray-800 max-w-md mx-auto"
             >
-              <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 bg-gradient-to-br ${isEmployee ? 'from-blue-500/10 to-cyan-500/10 text-blue-500' : 'from-purple-500/10 to-blue-500/10 text-purple-500'}`}>
+              <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 bg-gradient-to-br ${isEmployee ? 'from-blue-500/10 to-cyan-500/10 text-blue-500' : 'from-[var(--accent)]/10 to-blue-500/10 text-[var(--accent)]'}`}>
                 <Search className="w-8 h-8" />
               </div>
               <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-1">No transactions found</h3>
@@ -1347,9 +1339,9 @@ export function TransactionsPage({
 
       {/* Add Transaction Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-gray-800">
-            <div className="sticky top-0 bg-white dark:bg-gray-800 p-6 border-b border-gray-200 dark:border-gray-700 z-10">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4 pb-24 sm:pb-4">
+          <Card className="w-full max-w-2xl max-h-[82vh] flex flex-col overflow-hidden bg-white dark:bg-gray-800">
+            <div className="shrink-0 bg-white dark:bg-gray-800 p-6 border-b border-gray-200 dark:border-gray-700 z-10">
               <div className="flex items-center justify-between">
                 <h3 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
                   {editingTransaction ? "Edit Transaction" : "Add Transaction"}
@@ -1360,7 +1352,7 @@ export function TransactionsPage({
               </div>
             </div>
 
-            <form onSubmit={handleAddTransaction} className="p-6 space-y-6">
+            <form onSubmit={handleAddTransaction} className="flex-1 overflow-y-auto p-6 space-y-6">
               {/* Transaction Type Toggle */}
               <div>
                 <Label className="mb-3 block">Transaction Type</Label>
@@ -1410,7 +1402,7 @@ export function TransactionsPage({
                 <div className="flex justify-between items-center">
                   <Label htmlFor="description">Description</Label>
                   {isCategorizing && (
-                    <span className={`flex items-center gap-1.5 text-xs font-semibold ${isEmployee ? 'text-blue-600 dark:text-blue-400' : 'text-purple-600 dark:text-purple-400'} animate-pulse`}>
+                    <span className={`flex items-center gap-1.5 text-xs font-semibold ${isEmployee ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--accent)] dark:text-[var(--accent)]'} animate-pulse`}>
                       <Sparkles className="w-3.5 h-3.5 animate-spin-slow" />
                       AI Categorizing...
                     </span>
@@ -1505,6 +1497,7 @@ export function TransactionsPage({
 
               {/* Submit Buttons */}
               <div className="flex gap-3 pt-4">
+              <div className="sticky bottom-0 -mx-6 -mb-6 p-4 pb-6 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 flex gap-3">
                 <Button
                   type="submit"
                   className={`flex-1 h-12 ${transactionType === "expense"
@@ -1523,6 +1516,7 @@ export function TransactionsPage({
                 >
                   Cancel
                 </Button>
+              </div>
               </div>
             </form>
           </Card>

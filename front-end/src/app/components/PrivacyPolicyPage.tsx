@@ -91,10 +91,10 @@ export function PrivacyPolicyPage({ onNavigate, userMode = "student" }: PrivacyP
               <div className="h-6 w-px bg-gray-300 dark:bg-gray-700" />
             </div>
             <div className="flex items-center gap-3">
-              <div className={`w-8 h-8 bg-gradient-to-br ${isEmp ? 'from-blue-500 to-cyan-500' : 'from-purple-500 to-blue-500'} rounded-lg flex items-center justify-center`}>
+              <div className={`w-8 h-8 bg-gradient-to-br ${isEmp ? 'from-blue-500 to-cyan-500' : 'from-[var(--accent)] to-blue-500'} rounded-lg flex items-center justify-center`}>
                 <Wallet className="w-5 h-5 text-white" />
               </div>
-              <span className={`text-lg font-bold bg-gradient-to-r ${isEmp ? 'from-blue-600 to-cyan-600' : 'from-purple-600 to-blue-600'} bg-clip-text text-transparent`}>
+              <span className={`text-lg font-bold bg-gradient-to-r ${isEmp ? 'from-blue-600 to-cyan-600' : 'from-[var(--accent)] to-blue-600'} bg-clip-text text-transparent`}>
                 {isEmp ? 'CampusSpend Pro' : 'CampusSpend'}
               </span>
             </div>
@@ -106,8 +106,8 @@ export function PrivacyPolicyPage({ onNavigate, userMode = "student" }: PrivacyP
       <section className="relative overflow-hidden py-16 lg:py-20 pt-[calc(4rem+var(--safe-area-top))]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className={`inline-flex items-center gap-2 px-4 py-2 ${isEmp ? 'bg-blue-100 dark:bg-blue-900/40' : 'bg-purple-100 dark:bg-purple-900/40'} rounded-full mb-6`}>
-            <Shield className={`w-4 h-4 ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-purple-600 dark:text-purple-400'}`} />
-            <span className={`text-sm ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-purple-600 dark:text-purple-400'} font-medium`}>Your Privacy Matters</span>
+            <Shield className={`w-4 h-4 ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--accent)] dark:text-[var(--accent)]'}`} />
+            <span className={`text-sm ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--accent)] dark:text-[var(--accent)]'} font-medium`}>Your Privacy Matters</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-white mb-4">
             Privacy Policy
@@ -131,7 +131,7 @@ export function PrivacyPolicyPage({ onNavigate, userMode = "student" }: PrivacyP
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
           {/* Overview */}
           <PolicySection
-            icon={<Eye className={`w-5 h-5 ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-purple-600 dark:text-purple-400'}`} />}
+            icon={<Eye className={`w-5 h-5 ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--accent)] dark:text-[var(--accent)]'}`} />}
             title="1. Overview"
             defaultOpen={true}
             isEmp={isEmp}
@@ -151,7 +151,7 @@ export function PrivacyPolicyPage({ onNavigate, userMode = "student" }: PrivacyP
 
           {/* Information We Collect */}
           <PolicySection
-            icon={<Database className={`w-5 h-5 ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-purple-600 dark:text-purple-400'}`} />}
+            icon={<Database className={`w-5 h-5 ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--accent)] dark:text-[var(--accent)]'}`} />}
             title="2. Information We Collect"
             isEmp={isEmp}
           >
@@ -181,7 +181,7 @@ export function PrivacyPolicyPage({ onNavigate, userMode = "student" }: PrivacyP
 
           {/* How We Use Your Information */}
           <PolicySection
-            icon={<UserCheck className={`w-5 h-5 ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-purple-600 dark:text-purple-400'}`} />}
+            icon={<UserCheck className={`w-5 h-5 ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--accent)] dark:text-[var(--accent)]'}`} />}
             title="3. How We Use Your Information"
             isEmp={isEmp}
           >
@@ -202,7 +202,7 @@ export function PrivacyPolicyPage({ onNavigate, userMode = "student" }: PrivacyP
 
           {/* Data Security */}
           <PolicySection
-            icon={<Lock className={`w-5 h-5 ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-purple-600 dark:text-purple-400'}`} />}
+            icon={<Lock className={`w-5 h-5 ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--accent)] dark:text-[var(--accent)]'}`} />}
             title="4. Data Security & Encryption"
             isEmp={isEmp}
           >
@@ -232,7 +232,7 @@ export function PrivacyPolicyPage({ onNavigate, userMode = "student" }: PrivacyP
 
           {/* Data Retention */}
           <PolicySection
-            icon={<Database className={`w-5 h-5 ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-purple-600 dark:text-purple-400'}`} />}
+            icon={<Database className={`w-5 h-5 ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--accent)] dark:text-[var(--accent)]'}`} />}
             title="5. Data Retention & Deletion"
             isEmp={isEmp}
           >
@@ -256,7 +256,7 @@ export function PrivacyPolicyPage({ onNavigate, userMode = "student" }: PrivacyP
 
           {/* Cookies & Local Storage */}
           <PolicySection
-            icon={<Eye className={`w-5 h-5 ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-purple-600 dark:text-purple-400'}`} />}
+            icon={<Eye className={`w-5 h-5 ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--accent)] dark:text-[var(--accent)]'}`} />}
             title="6. Cookies & Local Storage"
             isEmp={isEmp}
           >
@@ -274,7 +274,7 @@ export function PrivacyPolicyPage({ onNavigate, userMode = "student" }: PrivacyP
 
           {/* Email Communications */}
           <PolicySection
-            icon={<Mail className={`w-5 h-5 ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-purple-600 dark:text-purple-400'}`} />}
+            icon={<Mail className={`w-5 h-5 ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--accent)] dark:text-[var(--accent)]'}`} />}
             title="7. Email Communications"
             isEmp={isEmp}
           >
@@ -292,7 +292,7 @@ export function PrivacyPolicyPage({ onNavigate, userMode = "student" }: PrivacyP
 
           {/* Children's Privacy */}
           <PolicySection
-            icon={<Shield className={`w-5 h-5 ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-purple-600 dark:text-purple-400'}`} />}
+            icon={<Shield className={`w-5 h-5 ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--accent)] dark:text-[var(--accent)]'}`} />}
             title="8. Children's Privacy"
             isEmp={isEmp}
           >
@@ -305,7 +305,7 @@ export function PrivacyPolicyPage({ onNavigate, userMode = "student" }: PrivacyP
 
           {/* Changes to This Policy */}
           <PolicySection
-            icon={<Eye className={`w-5 h-5 ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-purple-600 dark:text-purple-400'}`} />}
+            icon={<Eye className={`w-5 h-5 ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--accent)] dark:text-[var(--accent)]'}`} />}
             title="9. Changes to This Policy"
             isEmp={isEmp}
           >
@@ -318,7 +318,7 @@ export function PrivacyPolicyPage({ onNavigate, userMode = "student" }: PrivacyP
 
           {/* Contact */}
           <PolicySection
-            icon={<Mail className={`w-5 h-5 ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-purple-600 dark:text-purple-400'}`} />}
+            icon={<Mail className={`w-5 h-5 ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--accent)] dark:text-[var(--accent)]'}`} />}
             title="10. Contact Us"
             isEmp={isEmp}
           >
@@ -329,7 +329,7 @@ export function PrivacyPolicyPage({ onNavigate, userMode = "student" }: PrivacyP
             <div className="mt-3 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-xl space-y-1">
               <p className="font-medium text-gray-800 dark:text-gray-200">Himakar Pisipati</p>
               <p className="text-sm">Developer & Creator of CampusSpend</p>
-              <a href="mailto:campusspend@gmail.com" className={`text-sm ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-purple-600 dark:text-purple-400'} hover:underline`}>campusspend@gmail.com</a>
+              <a href="mailto:campusspend@gmail.com" className={`text-sm ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--accent)] dark:text-[var(--accent)]'} hover:underline`}>campusspend@gmail.com</a>
             </div>
           </PolicySection>
 
@@ -338,7 +338,7 @@ export function PrivacyPolicyPage({ onNavigate, userMode = "student" }: PrivacyP
             <Button
               size="lg"
               onClick={() => onNavigate(localStorage.getItem("token") ? "settings" : "landing")}
-              className={`bg-gradient-to-r ${isEmp ? 'from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700' : 'from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700'} text-lg px-8 h-14`}
+              className={`bg-gradient-to-r ${isEmp ? 'from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700' : 'from-[var(--accent)] to-blue-600 hover:from-purple-700 hover:to-blue-700'} text-lg px-8 h-14`}
             >
               <ArrowLeft className="w-5 h-5 mr-2" />
               Back {localStorage.getItem("token") ? "to Settings" : "to Home"}

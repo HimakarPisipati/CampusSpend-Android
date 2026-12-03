@@ -1,8 +1,10 @@
+import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { updateDue } from '../../api/services';
 import { toast } from "sonner";
 
 export const initDueReminders = async () => {
+  if (!Capacitor.isNativePlatform()) return;
   try {
     // Create Android Notification Channels
     await LocalNotifications.createChannel({
@@ -85,6 +87,7 @@ export const initDueReminders = async () => {
 };
 
 export const scheduleDueReminder = async (due: any) => {
+  if (!Capacitor.isNativePlatform()) return;
   if (!due.reminderAt) return;
 
   const reminderDate = new Date(due.reminderAt);
@@ -109,7 +112,7 @@ export const scheduleDueReminder = async (due: any) => {
           title: `Reminder: ${due.type === 'debt' ? 'Pay' : 'Receive'} ₹${due.amount}`,
           body: `${due.personName}: ${due.description || 'No description'}`,
           id: notificationId,
-          schedule: { at: reminderDate },
+          schedule: { at: reminderDate, allowWhileIdle: true },
           actionTypeId: 'DUE_REMINDER',
           channelId: 'due_reminders',
           extra: {
@@ -127,6 +130,7 @@ export const scheduleDueReminder = async (due: any) => {
 };
 
 export const cancelDueReminder = async (dueId: string) => {
+  if (!Capacitor.isNativePlatform()) return;
     try {
         const notificationId = Math.abs(dueId.split('').reduce((a: any, b: any) => { a = ((a << 5) - a) + b.charCodeAt(0); return a & a }, 0)) % 100000;
         await LocalNotifications.cancel({ notifications: [{ id: notificationId }] });

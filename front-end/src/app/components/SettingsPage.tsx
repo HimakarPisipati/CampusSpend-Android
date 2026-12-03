@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useTheme, AccentColor } from "../../context/ThemeContext";
 import { Card } from "./ui/card";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -23,7 +24,51 @@ interface SettingsPageProps {
   onModeChange?: (mode: string) => void;
 }
 
-export function SettingsPage({ onNavigate, userMode = 'student', onModeChange }: SettingsPageProps) {
+export function SettingsPage({ onNavigate, userMode = 'employee', onModeChange }: SettingsPageProps) {
+  const { accentColor, setAccentColor, themeMode, toggleThemeMode } = useTheme();
+  const [autoRolloverEnabled, setAutoRolloverEnabled] = useState<boolean>(() => {
+    return localStorage.getItem("autoRolloverEnabled") === "true";
+  });
+  const [rolloverStrategy, setRolloverStrategy] = useState<"highest_priority" | "split_proportionally">(() => {
+    return (localStorage.getItem("rolloverStrategy") as "highest_priority" | "split_proportionally") || "highest_priority";
+  });
+
+  const handleRolloverToggle = async (enabled: boolean) => {
+    setAutoRolloverEnabled(enabled);
+    localStorage.setItem("autoRolloverEnabled", String(enabled));
+    try {
+      await updateProfile({ auto_rollover_enabled: enabled, rollover_strategy: rolloverStrategy });
+      toast.success(enabled ? "Auto-rollover enabled!" : "Auto-rollover disabled");
+    } catch {
+      toast.error("Failed to save rollover preference");
+    }
+  };
+
+  const handleRolloverStrategyChange = async (strategy: "highest_priority" | "split_proportionally") => {
+    setRolloverStrategy(strategy);
+    localStorage.setItem("rolloverStrategy", strategy);
+    try {
+      await updateProfile({ auto_rollover_enabled: autoRolloverEnabled, rollover_strategy: strategy });
+      toast.success("Rollover strategy updated");
+    } catch {
+      toast.error("Failed to update rollover strategy");
+    }
+  };
+
+  const accentOptions = [
+    { id: "coral", label: "Coral", swatch: "from-rose-500 to-orange-500" },
+    { id: "royal", label: "Royal", swatch: "from-indigo-600 to-[var(--accent-border)]" },
+    { id: "electric", label: "Electric", swatch: "from-[var(--accent)] to-blue-500" },
+    { id: "cyan", label: "Cyan", swatch: "from-cyan-500 to-blue-500" },
+    { id: "emerald", label: "Emerald", swatch: "from-emerald-500 to-teal-500" },
+    { id: "vibrant", label: "Vibrant", swatch: "from-fuchsia-500 to-pink-500" },
+  ];
+
+  const handleAccentSelect = (id: string) => {
+    if (userMode === "employee") return;
+    setAccentColor(id as AccentColor);
+    toast.success(`Accent color updated to ${id.charAt(0).toUpperCase() + id.slice(1)}`);
+  };
   // --- THEME STATE ---
   const [darkMode, setDarkMode] = useState(true);
 
@@ -258,12 +303,7 @@ export function SettingsPage({ onNavigate, userMode = 'student', onModeChange }:
   };
 
 
-  // ✅ FORCE DARK MODE
-  useEffect(() => {
-    const root = window.document.documentElement;
-    root.classList.add("dark");
-    localStorage.setItem("theme", "dark");
-  }, []);
+  // Theme class is managed globally by ThemeContext
 
   // ✅ HANDLE SAVE PROFILE (Real Logic)
   const handleSaveProfile = async () => {
@@ -542,7 +582,7 @@ export function SettingsPage({ onNavigate, userMode = 'student', onModeChange }:
       {/* 1. Profile Settings Card */}
       <Card className="p-6 bg-white/80 dark:bg-gray-800 backdrop-blur-sm border-0 shadow-lg transition-colors">
         <div className="flex items-center gap-3 mb-6">
-          <div className={`w-12 h-12 bg-gradient-to-br ${userMode === 'employee' ? 'from-blue-500 to-cyan-500' : 'from-purple-500 to-blue-500'} rounded-full flex items-center justify-center`}>
+          <div className={`w-12 h-12 bg-gradient-to-br ${userMode === 'employee' ? 'from-blue-500 to-cyan-500' : 'from-[var(--accent)] to-blue-500'} rounded-full flex items-center justify-center`}>
             <User className="w-6 h-6 text-white" />
           </div>
           <div>
@@ -577,7 +617,7 @@ export function SettingsPage({ onNavigate, userMode = 'student', onModeChange }:
                 <select
                   value={country}
                   onChange={(e) => handleCountryChange(e.target.value)}
-                  className="w-full pl-10 pr-10 h-10 rounded-md border border-gray-200 bg-white text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-200 transition-all appearance-none cursor-pointer"
+                  className="w-full pl-10 pr-10 h-10 rounded-md border border-gray-200 bg-white text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white outline-none focus:border-[var(--accent-border)] focus:ring-2 focus:ring-purple-200 transition-all appearance-none cursor-pointer"
                 >
                   {Object.keys(COUNTRY_CURRENCY_MAP).sort().map((c) => (
                     <option key={c} value={c}>{c}</option>
@@ -607,7 +647,7 @@ export function SettingsPage({ onNavigate, userMode = 'student', onModeChange }:
           <Button
             onClick={handleSaveProfile}
             disabled={loading}
-            className={`bg-gradient-to-r ${userMode === 'employee' ? 'from-blue-600 to-cyan-600' : 'from-purple-600 to-blue-600'} text-white w-full h-11 rounded-xl shadow-lg hover:shadow-xl transition-all font-bold`}
+            className={`bg-gradient-to-r ${userMode === 'employee' ? 'from-blue-600 to-cyan-600' : 'from-[var(--accent)] to-blue-600'} text-white w-full h-11 rounded-xl shadow-lg hover:shadow-xl transition-all font-bold`}
           >
             {loading ? "Saving..." : "Save Changes"}
           </Button>
@@ -639,13 +679,112 @@ export function SettingsPage({ onNavigate, userMode = 'student', onModeChange }:
             <Switch checked={notifications} onCheckedChange={setNotifications} />
           </div>
 
+          {/* Savings & Rollover Section */}
+          <div className="p-4 bg-gray-50 dark:bg-gray-700/70 rounded-xl space-y-3 border border-gray-200/60 dark:border-gray-600/50">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="font-medium text-gray-900 dark:text-white">
+                  Auto-Rollover Unspent Budget to Savings Goals
+                </p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  Automatically deposit surplus monthly budget into your active savings goals at the end of each billing cycle.
+                </p>
+              </div>
+              <Switch checked={autoRolloverEnabled} onCheckedChange={handleRolloverToggle} />
+            </div>
+
+            {autoRolloverEnabled && (
+              <div className="pt-2 border-t border-gray-200 dark:border-gray-600">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">
+                  Goal Priority Strategy
+                </label>
+                <select
+                  value={rolloverStrategy}
+                  onChange={(e) =>
+                    handleRolloverStrategyChange(
+                      e.target.value as "highest_priority" | "split_proportionally"
+                    )
+                  }
+                  className="w-full h-10 px-3 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm text-gray-900 dark:text-white"
+                >
+                  <option value="highest_priority">Highest Priority Goal (Primary / Earliest)</option>
+                  <option value="split_proportionally">Split Proportionally Across Active Goals</option>
+                </select>
+              </div>
+            )}
+          </div>
+
+          {/* Theme Mode Toggle (Light / Dark) */}
+          <div className="p-4 bg-gray-50 dark:bg-gray-700 rounded-xl transition-colors flex items-center justify-between">
+            <div>
+              <p className="text-sm font-semibold text-gray-900 dark:text-white">
+                Appearance
+              </p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                {themeMode === "dark" ? "Dark theme active" : "Light theme active"}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={toggleThemeMode}
+              className="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--accent)] text-white hover:opacity-90 transition-opacity"
+            >
+              Switch to {themeMode === "dark" ? "Light" : "Dark"}
+            </button>
+          </div>
+
+          {/* Accent Color Selector (Student Mode Only) */}
+          {userMode === "student" ? (
+            <div className="p-4 bg-gray-50 dark:bg-gray-700 rounded-xl transition-colors space-y-3">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                  ACCENT COLOR
+                </p>
+                <span className="text-xs font-medium capitalize text-[var(--accent)] dark:text-[var(--accent)]">
+                  {accentColor}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+                {accentOptions.map((opt) => {
+                  const isActive = accentColor === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => handleAccentSelect(opt.id)}
+                      className={`flex flex-col items-center gap-1.5 p-2 rounded-xl border-2 transition-all ${
+                        isActive
+                          ? "border-[var(--accent-border)] bg-purple-500/10 scale-[1.02]"
+                          : "border-transparent bg-white/60 dark:bg-gray-800/60 hover:border-gray-300 dark:hover:border-gray-600"
+                      }`}
+                    >
+                      <span className={`w-6 h-6 rounded-full bg-gradient-to-br ${opt.swatch} shadow-sm`} />
+                      <span className="text-[11px] font-medium text-gray-700 dark:text-gray-300">
+                        {opt.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between p-4 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                Theme: Enterprise Default (Monochrome / Slate)
+              </span>
+              <span className="px-2.5 py-0.5 text-[11px] font-medium rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
+                Locked
+              </span>
+            </div>
+          )}
+
         </div>
       </Card>
 
       {/* 2.5 Mode Switch Card */}
       <Card id="tutorial-settings-mode" className="p-6 bg-white/80 dark:bg-gray-800 backdrop-blur-sm border-0 shadow-lg transition-colors">
         <div className="flex items-center gap-3 mb-6">
-          <div className={`w-12 h-12 rounded-full flex items-center justify-center ${userMode === 'employee' ? 'bg-gradient-to-br from-blue-500 to-cyan-500' : 'bg-gradient-to-br from-purple-500 to-blue-500'}`}>
+          <div className={`w-12 h-12 rounded-full flex items-center justify-center ${userMode === 'employee' ? 'bg-gradient-to-br from-blue-500 to-cyan-500' : 'bg-gradient-to-br from-[var(--accent)] to-blue-500'}`}>
             {userMode === 'employee' ? <Briefcase className="w-6 h-6 text-white" /> : <GraduationCap className="w-6 h-6 text-white" />}
           </div>
           <div>
@@ -661,11 +800,11 @@ export function SettingsPage({ onNavigate, userMode = 'student', onModeChange }:
               handleModeSwitchRequest('student');
             }}
             className={`p-4 rounded-xl border-2 transition-all flex items-center gap-3 ${userMode === 'student'
-              ? 'border-purple-500 bg-purple-50 dark:bg-purple-900/30'
+              ? 'border-[var(--accent-border)] bg-purple-50 dark:bg-purple-900/30'
               : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500'
               }`}
           >
-            <GraduationCap className={`w-6 h-6 ${userMode === 'student' ? 'text-purple-600 dark:text-purple-400' : 'text-gray-400'}`} />
+            <GraduationCap className={`w-6 h-6 ${userMode === 'student' ? 'text-[var(--accent)] dark:text-[var(--accent)]' : 'text-gray-400'}`} />
             <div className="text-left">
               <p className={`font-semibold ${userMode === 'student' ? 'text-purple-700 dark:text-purple-300' : 'text-gray-600 dark:text-gray-400'}`}>Student</p>
               <p className="text-xs text-gray-500 dark:text-gray-400">Pocket money, campus life</p>
@@ -750,7 +889,7 @@ export function SettingsPage({ onNavigate, userMode = 'student', onModeChange }:
             className="w-full flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700/50 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-all group"
           >
             <div className="flex items-center gap-3">
-              <HelpCircle className={`w-5 h-5 ${userMode === 'employee' ? 'text-blue-500' : 'text-purple-500'}`} />
+              <HelpCircle className={`w-5 h-5 ${userMode === 'employee' ? 'text-blue-500' : 'text-[var(--accent)]'}`} />
               <div className="text-left">
                 <p className="font-medium text-gray-900 dark:text-white">Help Center</p>
                 <p className="text-xs text-gray-500 dark:text-gray-400">Tutorials and guides</p>
@@ -764,7 +903,7 @@ export function SettingsPage({ onNavigate, userMode = 'student', onModeChange }:
             className="w-full flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700/50 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-all group"
           >
             <div className="flex items-center gap-3">
-              <Megaphone className={`w-5 h-5 ${userMode === 'employee' ? 'text-blue-500' : 'text-purple-500'}`} />
+              <Megaphone className={`w-5 h-5 ${userMode === 'employee' ? 'text-blue-500' : 'text-[var(--accent)]'}`} />
               <div className="text-left">
                 <p className="font-medium text-gray-900 dark:text-white">Community Announcements</p>
                 <p className="text-xs text-gray-500 dark:text-gray-400">Stay updated on latest news</p>
@@ -778,7 +917,7 @@ export function SettingsPage({ onNavigate, userMode = 'student', onModeChange }:
             className="w-full flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700/50 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-all group"
           >
             <div className="flex items-center gap-3">
-              <Headphones className={`w-5 h-5 ${userMode === 'employee' ? 'text-blue-500' : 'text-purple-500'}`} />
+              <Headphones className={`w-5 h-5 ${userMode === 'employee' ? 'text-blue-500' : 'text-[var(--accent)]'}`} />
               <div className="text-left">
                 <p className="font-medium text-gray-900 dark:text-white">Contact Us</p>
                 <p className="text-xs text-gray-500 dark:text-gray-400">Get in touch with support</p>
@@ -792,7 +931,7 @@ export function SettingsPage({ onNavigate, userMode = 'student', onModeChange }:
             className="w-full flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700/50 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-all group"
           >
             <div className="flex items-center gap-3">
-              <FileText className={`w-5 h-5 ${userMode === 'employee' ? 'text-blue-500' : 'text-purple-500'}`} />
+              <FileText className={`w-5 h-5 ${userMode === 'employee' ? 'text-blue-500' : 'text-[var(--accent)]'}`} />
               <div className="text-left">
                 <p className="font-medium text-gray-900 dark:text-white">Privacy Policy</p>
                 <p className="text-xs text-gray-500 dark:text-gray-400">Our terms and data usage</p>
@@ -846,7 +985,7 @@ export function SettingsPage({ onNavigate, userMode = 'student', onModeChange }:
               <Button
                 type="submit"
                 disabled={loading}
-                className={`bg-gradient-to-r ${userMode === 'employee' ? 'from-blue-600 to-cyan-600' : 'from-purple-600 to-blue-600'} text-white rounded-xl h-11 px-6 font-bold`}
+                className={`bg-gradient-to-r ${userMode === 'employee' ? 'from-blue-600 to-cyan-600' : 'from-[var(--accent)] to-blue-600'} text-white rounded-xl h-11 px-6 font-bold`}
               >
                 {loading ? "Submitting..." : (editingReviewId ? "Update Review" : "Post Review")}
               </Button>
@@ -873,7 +1012,7 @@ export function SettingsPage({ onNavigate, userMode = 'student', onModeChange }:
             <button
               onClick={() => setReviewTab('all')}
               className={`pb-2 px-1 text-sm font-medium transition-colors border-b-2 ${reviewTab === 'all'
-                ? (userMode === 'employee' ? 'border-blue-500 text-blue-600' : 'border-purple-500 text-purple-600')
+                ? (userMode === 'employee' ? 'border-blue-500 text-blue-600' : 'border-[var(--accent-border)] text-[var(--accent)]')
                 : 'border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'
                 }`}
             >
@@ -882,7 +1021,7 @@ export function SettingsPage({ onNavigate, userMode = 'student', onModeChange }:
             <button
               onClick={() => setReviewTab('me')}
               className={`pb-2 px-1 text-sm font-medium transition-colors border-b-2 ${reviewTab === 'me'
-                ? (userMode === 'employee' ? 'border-blue-500 text-blue-600' : 'border-purple-500 text-purple-600')
+                ? (userMode === 'employee' ? 'border-blue-500 text-blue-600' : 'border-[var(--accent-border)] text-[var(--accent)]')
                 : 'border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'
                 }`}
             >
@@ -997,7 +1136,7 @@ export function SettingsPage({ onNavigate, userMode = 'student', onModeChange }:
                   <button
                     onClick={handleStartForgotPassword}
                     disabled={loading}
-                    className={`w-full flex items-center justify-center gap-2 text-sm ${userMode === 'employee' ? 'text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300' : 'text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300'} font-medium py-2`}
+                    className={`w-full flex items-center justify-center gap-2 text-sm ${userMode === 'employee' ? 'text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300' : 'text-[var(--accent)] dark:text-[var(--accent)] hover:text-purple-700 dark:hover:text-purple-300'} font-medium py-2`}
                   >
                     <KeyRound className="w-4 h-4" />
                     {loading ? "Sending OTP..." : "Forgot Password? Reset via OTP"}
@@ -1009,12 +1148,12 @@ export function SettingsPage({ onNavigate, userMode = 'student', onModeChange }:
             {forgotMode && forgotStep === "otp" && (
               <>
                 <div className="text-center mb-6">
-                  <div className={`w-14 h-14 bg-gradient-to-br ${userMode === 'employee' ? 'from-blue-500 to-cyan-500' : 'from-purple-500 to-blue-500'} rounded-2xl flex items-center justify-center mx-auto mb-3`}>
+                  <div className={`w-14 h-14 bg-gradient-to-br ${userMode === 'employee' ? 'from-blue-500 to-cyan-500' : 'from-[var(--accent)] to-blue-500'} rounded-2xl flex items-center justify-center mx-auto mb-3`}>
                     <ShieldCheck className="w-7 h-7 text-white" />
                   </div>
                   <h3 className="text-xl font-bold text-gray-900 dark:text-white">Enter verification code</h3>
                   <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">We sent a 6-digit code to</p>
-                  <p className={`text-sm font-semibold ${userMode === 'employee' ? 'text-blue-600 dark:text-blue-400' : 'text-purple-600 dark:text-purple-400'}`}>{email}</p>
+                  <p className={`text-sm font-semibold ${userMode === 'employee' ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--accent)] dark:text-[var(--accent)]'}`}>{email}</p>
                 </div>
 
                 <div className="flex justify-center gap-2 mb-6">
@@ -1029,7 +1168,7 @@ export function SettingsPage({ onNavigate, userMode = 'student', onModeChange }:
                       onChange={(e) => handleOtpChange(index, e.target.value)}
                       onKeyDown={(e) => handleOtpKeyDown(index, e)}
                       className={`w-11 h-13 text-center text-lg font-bold border-2 border-gray-200 dark:border-gray-600 rounded-xl 
-                        ${userMode === 'employee' ? 'focus:border-blue-500 focus:ring-2 focus:ring-blue-200' : 'focus:border-purple-500 focus:ring-2 focus:ring-purple-200'} outline-none transition-all
+                        ${userMode === 'employee' ? 'focus:border-blue-500 focus:ring-2 focus:ring-blue-200' : 'focus:border-[var(--accent-border)] focus:ring-2 focus:ring-purple-200'} outline-none transition-all
                         bg-gray-50 dark:bg-gray-700 dark:text-white hover:bg-white dark:hover:bg-gray-600`}
                       autoFocus={index === 0}
                     />
@@ -1042,7 +1181,7 @@ export function SettingsPage({ onNavigate, userMode = 'student', onModeChange }:
                     setForgotStep("newPassword");
                   }}
                   disabled={otp.join("").length !== 6}
-                  className={`w-full h-11 bg-gradient-to-r ${userMode === 'employee' ? 'from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700' : 'from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700'} mb-3`}
+                  className={`w-full h-11 bg-gradient-to-r ${userMode === 'employee' ? 'from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700' : 'from-[var(--accent)] to-blue-600 hover:from-purple-700 hover:to-blue-700'} mb-3`}
                 >
                   Verify Code
                 </Button>
@@ -1053,7 +1192,7 @@ export function SettingsPage({ onNavigate, userMode = 'student', onModeChange }:
                     {resendCooldown > 0 ? (
                       <span className="text-gray-400">Resend in {resendCooldown}s</span>
                     ) : (
-                      <button onClick={handleResendForgotOtp} className={`${userMode === 'employee' ? 'text-blue-600 dark:text-blue-400 hover:text-blue-700' : 'text-purple-600 dark:text-purple-400 hover:text-purple-700'} font-semibold`}>Resend OTP</button>
+                      <button onClick={handleResendForgotOtp} className={`${userMode === 'employee' ? 'text-blue-600 dark:text-blue-400 hover:text-blue-700' : 'text-[var(--accent)] dark:text-[var(--accent)] hover:text-purple-700'} font-semibold`}>Resend OTP</button>
                     )}
                   </p>
                 </div>
@@ -1100,7 +1239,7 @@ export function SettingsPage({ onNavigate, userMode = 'student', onModeChange }:
                 </div>
                 <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Password Reset!</h3>
                 <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">Your password has been updated successfully.</p>
-                <Button onClick={closeForgotPassword} className={`w-full bg-gradient-to-r ${userMode === 'employee' ? 'from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700' : 'from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700'}`}>
+                <Button onClick={closeForgotPassword} className={`w-full bg-gradient-to-r ${userMode === 'employee' ? 'from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700' : 'from-[var(--accent)] to-blue-600 hover:from-purple-700 hover:to-blue-700'}`}>
                   Done
                 </Button>
               </div>
@@ -1157,7 +1296,7 @@ export function SettingsPage({ onNavigate, userMode = 'student', onModeChange }:
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
           <div className="bg-white dark:bg-gray-800 rounded-[2.5rem] p-8 max-w-md w-full shadow-2xl border border-white/20 animate-in zoom-in-95 duration-300">
             <div className="flex justify-between items-start mb-6">
-              <div className={`w-14 h-14 bg-gradient-to-br ${userMode === 'employee' ? 'from-blue-500 to-cyan-500' : 'from-purple-500 to-blue-500'} rounded-2xl flex items-center justify-center shadow-lg`}>
+              <div className={`w-14 h-14 bg-gradient-to-br ${userMode === 'employee' ? 'from-blue-500 to-cyan-500' : 'from-[var(--accent)] to-blue-500'} rounded-2xl flex items-center justify-center shadow-lg`}>
                 <ShieldCheck className="w-8 h-8 text-white" />
               </div>
               <button 
@@ -1204,7 +1343,7 @@ export function SettingsPage({ onNavigate, userMode = 'student', onModeChange }:
             <Button
               onClick={handleVerifyEmailChange}
               disabled={loading || emailOtp.some(d => !d)}
-              className={`w-full h-14 rounded-2xl text-lg font-bold shadow-xl transition-all active:scale-95 bg-gradient-to-r ${userMode === 'employee' ? 'from-blue-600 to-cyan-600' : 'from-purple-600 to-blue-600'} text-white`}
+              className={`w-full h-14 rounded-2xl text-lg font-bold shadow-xl transition-all active:scale-95 bg-gradient-to-r ${userMode === 'employee' ? 'from-blue-600 to-cyan-600' : 'from-[var(--accent)] to-blue-600'} text-white`}
             >
               {loading ? "Verifying..." : "Verify & Update Email"}
             </Button>

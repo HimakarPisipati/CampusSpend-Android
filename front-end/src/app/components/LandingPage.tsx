@@ -43,7 +43,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
 
   const studentFeatures = [
     {
-      icon: <Wallet className="w-8 h-8 text-purple-500" />,
+      icon: <Wallet className="w-8 h-8 text-[var(--accent)]" />,
       title: "Smart Budgets",
       description: "Set monthly budgets per category and track your spending in real-time"
     },
@@ -123,10 +123,10 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center gap-2">
-              <div className={`w-10 h-10 bg-gradient-to-br ${isEmp ? 'from-blue-500 to-cyan-500' : 'from-purple-500 to-blue-500'} rounded-xl flex items-center justify-center`}>
+              <div className={`w-10 h-10 bg-gradient-to-br ${isEmp ? 'from-blue-500 to-cyan-500' : 'from-[var(--accent)] to-blue-500'} rounded-xl flex items-center justify-center`}>
                 <Wallet className="w-6 h-6 text-white" />
               </div>
-              <span className={`text-xl font-bold bg-gradient-to-r ${isEmp ? 'from-blue-600 to-cyan-600' : 'from-purple-600 to-blue-600'} bg-clip-text text-transparent`}>
+              <span className={`text-xl font-bold bg-gradient-to-r ${isEmp ? 'from-blue-600 to-cyan-600' : 'from-[var(--accent)] to-blue-600'} bg-clip-text text-transparent`}>
                 {isEmp ? 'CampusSpend Pro' : 'CampusSpend'}
               </span>
             </div>
@@ -142,7 +142,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                 <button
                   onClick={() => updateLandingMode('student')}
                   className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${!isEmp
-                    ? 'bg-purple-600 text-white shadow-sm'
+                    ? 'bg-[var(--accent)] text-white shadow-sm'
                     : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
                     }`}
                 >
@@ -172,7 +172,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               </Button>
               <Button
                 onClick={() => onNavigate('signup')}
-                className={`bg-gradient-to-r ${isEmp ? 'from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700' : 'from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700'}`}
+                className={`bg-gradient-to-r ${isEmp ? 'from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700' : 'from-[var(--accent)] to-blue-600 hover:from-purple-700 hover:to-blue-700'}`}
               >
                 Get Started
               </Button>
@@ -186,14 +186,14 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <div className={`inline-flex items-center gap-2 px-4 py-2 ${isEmp ? 'bg-blue-100 dark:bg-blue-900/40' : 'bg-purple-100 dark:bg-purple-900/40'} rounded-full mb-6`}>
-              <Sparkles className={`w-4 h-4 ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-purple-600 dark:text-purple-400'}`} />
-              <span className={`text-sm ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-purple-600 dark:text-purple-400'}`}>Made By Himakar Pisipati</span>
+              <Sparkles className={`w-4 h-4 ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--accent)] dark:text-[var(--accent)]'}`} />
+              <span className={`text-sm ${isEmp ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--accent)] dark:text-[var(--accent)]'}`}>Made By Himakar Pisipati</span>
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white mb-6">
               {isEmp ? 'Manage your salary.' : 'Track every rupee.'}
               <br />
-              <span className={`bg-gradient-to-r ${isEmp ? 'from-blue-600 via-cyan-600 to-green-600' : 'from-purple-600 via-blue-600 to-green-600'} bg-clip-text text-transparent`}>
+              <span className={`bg-gradient-to-r ${isEmp ? 'from-blue-600 via-cyan-600 to-green-600' : 'from-[var(--accent)] via-blue-600 to-green-600'} bg-clip-text text-transparent`}>
                 {isEmp ? 'Grow your wealth as a professional.' : 'Save more as a student.'}
               </span>
             </h1>
@@ -209,7 +209,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
               <Button
                 size="lg"
                 onClick={() => onNavigate('dashboard')}
-                className={`bg-gradient-to-r ${isEmp ? 'from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700' : 'from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700'} text-lg px-8 h-14`}
+                className={`bg-gradient-to-r ${isEmp ? 'from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700' : 'from-[var(--accent)] to-blue-600 hover:from-purple-700 hover:to-blue-700'} text-lg px-8 h-14`}
               >
                 Try Demo
                 <ArrowRight className="w-5 h-5 ml-2" />
@@ -234,7 +234,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                 <span>Secure & Private</span>
               </div>
               <div className="flex items-center gap-2">
-                <Target className={`w-5 h-5 ${isEmp ? 'text-blue-500' : 'text-purple-500'}`} />
+                <Target className={`w-5 h-5 ${isEmp ? 'text-blue-500' : 'text-[var(--accent)]'}`} />
                 <span>{isEmp ? 'Professional Grade' : 'Student Focused'}</span>
               </div>
             </div>
@@ -320,7 +320,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
       </section>
 
       {/* CTA Section */}
-      <section className={`py-20 bg-gradient-to-r ${isEmp ? 'from-blue-600 to-cyan-600' : 'from-purple-600 to-blue-600'} text-white`}>
+      <section className={`py-20 bg-gradient-to-r ${isEmp ? 'from-blue-600 to-cyan-600' : 'from-[var(--accent)] to-blue-600'} text-white`}>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl lg:text-4xl font-bold mb-6">
             {isEmp ? 'Ready to master your professional finances?' : 'Ready to take control of your money?'}
@@ -335,7 +335,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
             <Button
               size="lg"
               onClick={() => onNavigate('signup')}
-              className={`bg-white ${isEmp ? 'text-blue-600' : 'text-purple-600'} hover:bg-gray-100 text-lg px-8 h-14`}
+              className={`bg-white ${isEmp ? 'text-blue-600' : 'text-[var(--accent)]'} hover:bg-gray-100 text-lg px-8 h-14`}
             >
               Get Started Free
             </Button>
@@ -356,7 +356,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
           <div className="grid md:grid-cols-4 gap-8 mb-8">
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <div className={`w-8 h-8 bg-gradient-to-br ${isEmp ? 'from-blue-500 to-cyan-500' : 'from-purple-500 to-blue-500'} rounded-lg flex items-center justify-center`}>
+                <div className={`w-8 h-8 bg-gradient-to-br ${isEmp ? 'from-blue-500 to-cyan-500' : 'from-[var(--accent)] to-blue-500'} rounded-lg flex items-center justify-center`}>
                   <Wallet className="w-5 h-5 text-white" />
                 </div>
                 <span className="font-bold text-white">{isEmp ? 'CampusSpend Pro' : 'CampusSpend'}</span>

@@ -1,4 +1,5 @@
 import { getNotifications } from "../../api/services";
+import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 
 /**
@@ -6,6 +7,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
  * Must be called once on app startup before scheduling any notifications.
  */
 export const initBudgetAlertChannel = async () => {
+    if (!Capacitor.isNativePlatform()) return;
     try {
         await LocalNotifications.createChannel({
             id: 'budget_alerts',
@@ -27,6 +29,7 @@ export const initBudgetAlertChannel = async () => {
  * Must be called once on app startup before scheduling any notifications.
  */
 export const initReminderAlertChannel = async () => {
+    if (!Capacitor.isNativePlatform()) return;
     try {
         await LocalNotifications.createChannel({
             id: 'reminder_alerts',
@@ -51,6 +54,7 @@ export const initReminderAlertChannel = async () => {
  *                                  Avoids redundant fetches when called from Dashboard polling.
  */
 export const checkBudgetThresholds = async (prefetchedNotifications?: any[]) => {
+    if (!Capacitor.isNativePlatform()) return;
     try {
         let notifications = prefetchedNotifications;
         if (!notifications) {

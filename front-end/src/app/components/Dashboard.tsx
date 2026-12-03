@@ -1,5 +1,9 @@
 import { getCurrencySymbol } from "../../utils/currency";
 import { useState, useEffect, useMemo, useRef } from 'react';
+import { useScanner } from "../../context/ScannerContext";
+import { useSavingsGoals } from "../hooks/useAppQueries";
+import { Plus } from "lucide-react";
+import { BottomNav } from "./BottomNav";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import { Badge } from "./ui/badge";
@@ -85,10 +89,10 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
       label: 'CampusSpend Pro',
     }
     : {
-      gradient: 'from-purple-500 to-blue-500',
-      gradientHover: 'from-purple-600 to-blue-600',
-      sidebarActive: 'bg-gradient-to-r from-purple-500 to-blue-500 text-white shadow-lg',
-      textGradient: 'from-purple-600 to-blue-600',
+      gradient: 'from-[var(--accent)] to-[var(--accent-border)]',
+      gradientHover: 'from-[var(--accent-border)] to-[var(--accent)]',
+      sidebarActive: 'bg-gradient-to-r from-[var(--accent)] to-[var(--accent-border)] text-white shadow-lg',
+      textGradient: 'from-[var(--accent)] to-[var(--accent-border)]',
       bgGradient: 'from-purple-50 via-blue-50 to-green-50',
       label: 'CampusSpend',
     };
@@ -119,7 +123,7 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // 📷 Live PhonePe-Style QR/Receipt Scanner State
-  const [showLiveScanner, setShowLiveScanner] = useState(false);
+  const { isScanModalOpen: showLiveScanner, openScanner, closeScanner } = useScanner();
   const [isTorchOn, setIsTorchOn] = useState(false);
   const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
   const [cameraError, setCameraError] = useState<string | null>(null);
@@ -129,9 +133,18 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
   const startCamera = async () => {
     try {
       setCameraError(null);
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "environment" }
-      });
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setCameraError("Camera is not supported in this browser or context.");
+        return;
+      }
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } }
+        });
+      } catch {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      }
       setCameraStream(stream);
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
@@ -162,6 +175,13 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
       stopCamera();
     };
   }, [showLiveScanner]);
+
+  // Listen for global bottom-bar scanner event
+  useEffect(() => {
+    const handleOpenScanner = () => openScanner();
+    window.addEventListener('campusspend:open-scanner', handleOpenScanner);
+    return () => window.removeEventListener('campusspend:open-scanner', handleOpenScanner);
+  }, [openScanner]);
 
   // Unified File processor
   const processReceiptFile = async (file: File) => {
@@ -538,7 +558,36 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
   }, [duesData]);
 
   // Dynamic Budget Calculations
-  const budgetRemaining = totalBudget - monthlySpent;
+  const { data: savingsGoals = [] } = useSavingsGoals();
+  const totalSweptToGoals = useMemo(
+    () =>
+      savingsGoals.reduce(
+        (acc: number, goal: any) =>
+          acc +
+          Math.min(
+            Number(goal.currentAmount ?? goal.current_amount ?? 0),
+            Number(goal.targetAmount ?? goal.target_amount ?? 0) || Infinity
+          ),
+        0
+      ),
+    [savingsGoals]
+  );
+
+  const hasSweepTx = useMemo(
+    () =>
+      transactions.some(
+        (t: any) =>
+          t.type === "sweep" ||
+          t.type === "savings_transfer" ||
+          t.category === "Savings Sweep" ||
+          t.category === "Manual Savings" ||
+          t.category === "Savings Transfer"
+      ),
+    [transactions]
+  );
+
+  const effectiveMonthlySpent = monthlySpent + (hasSweepTx ? 0 : totalSweptToGoals);
+  const budgetRemaining = Math.max(0, totalBudget - effectiveMonthlySpent);
   const budgetProgress = totalBudget > 0 ? Math.min(Math.round((monthlySpent / totalBudget) * 100), 100) : 0;
 
   const baseMenuItems = [
@@ -579,7 +628,7 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
           initial={{ opacity: 0, scale: 0.5 }}
           animate={{ opacity: 0.15, scale: 1 }}
           transition={{ duration: 1.5, ease: "easeOut" }}
-          className={`absolute w-[600px] h-[600px] ${isEmployee ? 'bg-blue-600' : 'bg-purple-600'} rounded-full blur-[140px] pointer-events-none`}
+          className={`absolute w-[600px] h-[600px] ${isEmployee ? 'bg-blue-600' : 'bg-[var(--accent)]'} rounded-full blur-[140px] pointer-events-none`}
         />
 
         <div className="relative flex flex-col items-center max-w-sm w-full text-center px-6">
@@ -588,12 +637,12 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
             <motion.div
               animate={{ rotate: 360 }}
               transition={{ repeat: Infinity, duration: 3, ease: "linear" }}
-              className={`absolute inset-0 rounded-[2.5rem] bg-gradient-to-tr ${isEmployee ? 'from-blue-500 via-cyan-400 to-transparent' : 'from-purple-500 via-blue-400 to-transparent'} p-[3px]`}
+              className={`absolute inset-0 rounded-[2.5rem] bg-gradient-to-tr ${isEmployee ? 'from-blue-500 via-cyan-400 to-transparent' : 'from-[var(--accent)] via-blue-400 to-transparent'} p-[3px]`}
             >
               <div className="w-full h-full bg-gray-950 rounded-[2.5rem]" />
             </motion.div>
             
-            <div className={`absolute inset-[3px] bg-gradient-to-br ${isEmployee ? 'from-blue-500 to-cyan-500' : 'from-purple-500 to-blue-500'} rounded-[2.3rem] flex items-center justify-center shadow-xl`}>
+            <div className={`absolute inset-[3px] bg-gradient-to-br ${isEmployee ? 'from-blue-500 to-cyan-500' : 'from-[var(--accent)] to-blue-500'} rounded-[2.3rem] flex items-center justify-center shadow-xl`}>
               <Wallet className="w-12 h-12 text-white animate-pulse" />
             </div>
           </div>
@@ -608,15 +657,15 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
           {/* Interactive, dynamic steps to show progress */}
           <div className="w-full bg-white/5 dark:bg-gray-800/40 backdrop-blur-md border border-white/5 rounded-3xl p-6 space-y-4 text-left shadow-lg">
             <div className="flex items-center gap-3">
-              <Loader2 className={`w-4 h-4 animate-spin ${isEmployee ? 'text-blue-400' : 'text-purple-400'}`} />
+              <Loader2 className={`w-4 h-4 animate-spin ${isEmployee ? 'text-blue-400' : 'text-[var(--accent)]'}`} />
               <span className="text-xs font-semibold text-gray-300">Synchronizing transactions...</span>
             </div>
             <div className="flex items-center gap-3">
-              <Loader2 className={`w-4 h-4 animate-spin ${isEmployee ? 'text-blue-400' : 'text-purple-400'}`} />
+              <Loader2 className={`w-4 h-4 animate-spin ${isEmployee ? 'text-blue-400' : 'text-[var(--accent)]'}`} />
               <span className="text-xs font-semibold text-gray-300">Checking budgets and thresholds...</span>
             </div>
             <div className="flex items-center gap-3">
-              <Loader2 className={`w-4 h-4 animate-spin ${isEmployee ? 'text-blue-400' : 'text-purple-400'}`} />
+              <Loader2 className={`w-4 h-4 animate-spin ${isEmployee ? 'text-blue-400' : 'text-[var(--accent)]'}`} />
               <span className="text-xs font-semibold text-gray-300">Loading dues and salary details...</span>
             </div>
           </div>
@@ -628,7 +677,7 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
             initial={{ left: "-100%" }}
             animate={{ left: "100%" }}
             transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-            className={`absolute top-0 bottom-0 w-24 bg-gradient-to-r ${isEmployee ? 'from-blue-500 to-cyan-500' : 'from-purple-500 to-blue-500'} rounded-full`}
+            className={`absolute top-0 bottom-0 w-24 bg-gradient-to-r ${isEmployee ? 'from-blue-500 to-cyan-500' : 'from-[var(--accent)] to-blue-500'} rounded-full`}
           />
         </div>
       </div>
@@ -638,118 +687,12 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
   return (
     <div className={`min-h-screen bg-gradient-to-br ${theme.bgGradient} dark:from-gray-900 dark:via-gray-900 dark:to-gray-900 transition-colors duration-300`}>
 
-      {/* Sidebar - Desktop */}
-      <aside className="hidden lg:block fixed left-0 top-0 h-screen w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 z-40 transition-colors duration-300">
-        <div className="flex flex-col h-full">
-          {/* Logo */}
-          <div className="p-6 pb-2">
-            <div className="flex items-center gap-2 mb-4">
-              <div className={`w-10 h-10 bg-gradient-to-br ${theme.gradient} rounded-xl flex items-center justify-center`}>
-                <Wallet className="w-6 h-6 text-white" />
-              </div>
-              <span className={`text-xl font-bold bg-gradient-to-r ${theme.textGradient} bg-clip-text text-transparent`}>
-                {theme.label}
-              </span>
-            </div>
-          </div>
-
-          {/* Scrollable Nav */}
-          <nav id="tutorial-nav" className="flex-1 overflow-y-auto px-6 space-y-2 scrollbar-hide">
-            {menuItems.map((item, index) => {
-              const Icon = item.icon;
-              const isActive = currentPage === item.id || (currentPage === 'transactions-history' && item.id === 'transactions');
-              return (
-                <motion.button
-                  key={item.id}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.05 }}
-                  whileHover={{ 
-                    scale: 1.02, 
-                    x: 8,
-                    backgroundColor: isActive ? undefined : "rgba(0,0,0,0.05)"
-                  }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => onNavigate(item.id)}
-                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all relative group ${isActive
-                    ? theme.sidebarActive
-                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
-                    }`}
-                >
-                  {isActive && (
-                    <motion.div
-                      layoutId="active-pill"
-                      className="absolute left-0 w-1 h-6 bg-white rounded-r-full"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                    />
-                  )}
-                  <Icon className={`w-5 h-5 transition-transform group-hover:rotate-12 ${isActive ? 'text-white' : ''}`} />
-                  <span className="font-medium">{item.label}</span>
-                </motion.button>
-              );
-            })}
-          </nav>
-
-
-        </div>
-      </aside>
-
-      {/* ✅ RESTORED: Mobile Sidebar Logic */}
-      {isSidebarOpen && (
-        <div className="lg:hidden fixed inset-0 z-50">
-          <div className="absolute inset-0 bg-black/50" onClick={() => setIsSidebarOpen(false)}></div>
-          <aside className="absolute left-0 top-0 h-screen w-64 bg-white dark:bg-gray-800 transition-colors pt-safe">
-            <div className="p-6">
-              <div className="flex items-center justify-between mb-8">
-                <span className="text-xl font-bold text-gray-900 dark:text-white">CampusSpend</span>
-                <Button variant="ghost" size="sm" onClick={() => setIsSidebarOpen(false)}>
-                  <X className="w-5 h-5 dark:text-gray-400" />
-                </Button>
-              </div>
-              <nav className="space-y-2">
-                {menuItems.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = currentPage === item.id || (currentPage === 'transactions-history' && item.id === 'transactions');
-                  return (
-                    <motion.button
-                      key={item.id}
-                      whileTap={{ scale: 0.95 }}
-                      onClick={() => {
-                        onNavigate(item.id);
-                        setIsSidebarOpen(false);
-                      }}
-                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${isActive
-                        ? theme.sidebarActive
-                        : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'
-                        }`}
-                    >
-                      <Icon className="w-5 h-5" />
-                      <span>{item.label}</span>
-                    </motion.button>
-                  );
-                })}
-              </nav>
-            </div>
-          </aside>
-        </div>
-      )}
-
       {/* Main Content */}
-      <div className="lg:pl-64">
+      <div className="w-full min-h-screen px-4 md:px-8 pb-28 flex-1">
         {/* Top Bar */}
         <header id="tutorial-header" className="sticky top-0 z-30 bg-white/80 dark:bg-gray-900/80 backdrop-blur-lg border-b border-gray-200 dark:border-gray-800 transition-colors pt-safe">
           <div className="flex items-center justify-between px-4 lg:px-8 py-4">
             <div className="flex items-center gap-4">
-              {/* ✅ RESTORED: Mobile Menu Trigger */}
-              <Button
-                variant="ghost"
-                size="sm"
-                className="lg:hidden dark:text-white"
-                onClick={() => setIsSidebarOpen(true)}
-              >
-                <Menu className="w-6 h-6" />
-              </Button>
               <h1 className="text-2xl font-bold text-gray-900 dark:text-white capitalize">
                 {currentPage}
               </h1>
@@ -925,7 +868,7 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
                   <Button
                     variant="ghost"
                     size="sm"
-                    className={`${isEmployee ? 'text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300' : 'text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300'}`}
+                    className={`${isEmployee ? 'text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300' : 'text-[var(--accent)] dark:text-[var(--accent)] hover:text-purple-700 dark:hover:text-purple-300'}`}
                     onClick={() => onNavigate('transactions-history')}
                   >
                     View All
@@ -949,8 +892,8 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
                   </motion.div>
                   <motion.div whileHover={{ scale: 1.05 }} className="p-4 rounded-xl bg-gray-50 dark:bg-gray-700/50 border border-gray-100 dark:border-gray-600 transition-colors hover:border-purple-200 dark:hover:border-purple-800">
                     <div className="flex items-center justify-between mb-2">
-                      <span className={`text-xs font-bold uppercase ${isEmployee ? 'text-cyan-500' : 'text-purple-500'}`}>Card</span>
-                      <CreditCard className={`w-5 h-5 ${isEmployee ? 'text-cyan-500' : 'text-purple-500'}`} />
+                      <span className={`text-xs font-bold uppercase ${isEmployee ? 'text-cyan-500' : 'text-[var(--accent)]'}`}>Card</span>
+                      <CreditCard className={`w-5 h-5 ${isEmployee ? 'text-cyan-500' : 'text-[var(--accent)]'}`} />
                     </div>
                     <p className="text-xl font-bold text-gray-900 dark:text-white">{getCurrencySymbol()}{spendByPayment.card.toLocaleString()}</p>
                   </motion.div>
@@ -961,13 +904,13 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
               <Card className="p-6 bg-white/80 dark:bg-gray-800 backdrop-blur-sm border-0 shadow-lg">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
-                    <HandCoins className={`w-5 h-5 ${isEmployee ? 'text-blue-500' : 'text-purple-500'}`} />
+                    <HandCoins className={`w-5 h-5 ${isEmployee ? 'text-blue-500' : 'text-[var(--accent)]'}`} />
                     <h3 className="text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">{isEmployee ? 'Active EMIs' : 'Pending Dues'}</h3>
                   </div>
                   <Button
                     variant="ghost"
                     size="sm"
-                    className={`${isEmployee ? 'text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300' : 'text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300'}`}
+                    className={`${isEmployee ? 'text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300' : 'text-[var(--accent)] dark:text-[var(--accent)] hover:text-purple-700 dark:hover:text-purple-300'}`}
                     onClick={() => onNavigate('dues')}
                   >
                     View All
@@ -1102,7 +1045,7 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
                   <Button
                     variant="ghost"
                     size="sm"
-                    className={`${isEmployee ? 'text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300' : 'text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300'}`}
+                    className={`${isEmployee ? 'text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300' : 'text-[var(--accent)] dark:text-[var(--accent)] hover:text-purple-700 dark:hover:text-purple-300'}`}
                     onClick={() => onNavigate('transactions-history')}
                   >
                     View All
@@ -1163,12 +1106,12 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
             <Card id="tutorial-reminders" className="p-6 bg-white/80 dark:bg-gray-800 backdrop-blur-sm border-0 shadow-lg mb-8">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                  <CalendarDays className={`w-5 h-5 ${isEmployee ? 'text-blue-500' : 'text-purple-500'}`} />
+                  <CalendarDays className={`w-5 h-5 ${isEmployee ? 'text-blue-500' : 'text-[var(--accent)]'}`} />
                   <h3 className="text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Upcoming Reminders</h3>
                 </div>
                 <Button
                   variant="ghost" size="sm"
-                  className={`${isEmployee ? 'text-blue-600 dark:text-blue-400' : 'text-purple-600 dark:text-purple-400'}`}
+                  className={`${isEmployee ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--accent)] dark:text-[var(--accent)]'}`}
                   onClick={() => onNavigate('reminders')}
                 >
                   View All <ChevronRight className="w-4 h-4 ml-1" />
@@ -1182,12 +1125,12 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
                       <div key={r._id} className="flex items-center justify-between p-3 rounded-xl bg-gray-50 dark:bg-gray-700/50 border border-gray-100 dark:border-gray-600">
                         <div className="flex items-center gap-3">
                           <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${isOverdue ? 'bg-red-100 dark:bg-red-900/30' : 'bg-purple-100 dark:bg-purple-900/30'}`}>
-                            <CalendarDays className={`w-4 h-4 ${isOverdue ? 'text-red-500' : 'text-purple-500'}`} />
+                            <CalendarDays className={`w-4 h-4 ${isOverdue ? 'text-red-500' : 'text-[var(--accent)]'}`} />
                           </div>
                           <div>
                             <p className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-1.5">
                               {r.title}
-                              {r.isRecurring && <RepeatIcon className="w-3 h-3 text-purple-400" />}
+                              {r.isRecurring && <RepeatIcon className="w-3 h-3 text-[var(--accent)]" />}
                             </p>
                             <p className="text-xs text-gray-500 dark:text-gray-400">
                               {new Date(r.reminderDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
@@ -1195,7 +1138,7 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
                             </p>
                           </div>
                         </div>
-                        <p className={`font-bold text-base ${isOverdue ? 'text-red-500' : 'text-purple-600 dark:text-purple-400'}`}>
+                        <p className={`font-bold text-base ${isOverdue ? 'text-red-500' : 'text-[var(--accent)] dark:text-[var(--accent)]'}`}>
                           {getCurrencySymbol()}{Number(r.amount).toLocaleString()}
                         </p>
                       </div>
@@ -1297,7 +1240,7 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
               <div className="flex items-center gap-2">
                 <h3 className="font-bold text-gray-900 dark:text-white">Notifications</h3>
                 {unreadCount > 0 && (
-                  <Badge className="bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400 border-0">
+                  <Badge className="bg-purple-100 text-[var(--accent)] dark:bg-purple-900/30 dark:text-[var(--accent)] border-0">
                     {unreadCount} New
                   </Badge>
                 )}
@@ -1306,7 +1249,7 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
                 {unreadCount > 0 && (
                   <button 
                     onClick={handleMarkAllRead}
-                    className="text-xs font-semibold text-purple-600 dark:text-purple-400 hover:underline"
+                    className="text-xs font-semibold text-[var(--accent)] dark:text-[var(--accent)] hover:underline"
                   >
                     Mark all read
                   </button>
@@ -1387,7 +1330,7 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
       {/* 📸 Floating Camera Button (PhonePe Style) - ONLY ON DASHBOARD */}
       {currentPage === 'dashboard' && (
         <>
-          <div className="fixed bottom-6 right-6 z-[120] lg:bottom-10 lg:right-10">
+          <div className="fixed bottom-24 right-5 z-40 mb-[env(safe-area-inset-bottom)]">
             <input
               type="file"
               ref={fileInputRef}
@@ -1396,21 +1339,23 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
               onChange={handleScanReceipt}
             />
             <motion.div
-              whileHover={{ scale: 1.1, rotate: 5 }}
-              whileTap={{ scale: 0.9 }}
-              onClick={() => setShowLiveScanner(true)}
-              className="w-16 h-16 rounded-full bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center shadow-2xl shadow-orange-500/40 border-4 border-white dark:border-gray-800 transition-all cursor-pointer group z-20"
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.92 }}
+              onClick={() => onNavigate("transactions")}
+              className="w-14 h-14 rounded-full bg-orange-500 hover:bg-orange-600 flex items-center justify-center shadow-lg shadow-orange-500/30 border-2 border-white/20 transition-all cursor-pointer group z-20"
             >
-              <Camera className="w-8 h-8 text-white" />
+              <Plus className="w-6 h-6 text-white stroke-[2.5]" />
               
               {/* Tooltip */}
               <div className="absolute bottom-full right-0 mb-3 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-40">
                 <div className="bg-gray-900 text-white text-xs font-bold py-2 px-4 rounded-xl shadow-xl whitespace-nowrap">
-                  Scan Receipt ✨
+                  Add Transaction
                 </div>
               </div>
             </motion.div>
           </div>
+        </>
+      )}
 
           {/* PhonePe-Style QR/Receipt Live Scanner Overlay */}
           <AnimatePresence>
@@ -1447,9 +1392,24 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
                     <div className="text-center px-6 max-w-sm">
                       <Camera className="w-16 h-16 mx-auto mb-4 text-orange-500 animate-pulse" />
                       <p className="text-lg font-bold mb-2">Camera Unavailable</p>
-                      <p className="text-gray-400 text-sm">
-                        Please tap <span className="text-orange-400 font-bold">Upload Receipt</span> below to select an image from your device.
+                      <p className="text-gray-400 text-sm mb-5">
+                        {cameraError}
                       </p>
+                      <div className="flex items-center justify-center gap-3">
+                        <Button
+                          onClick={() => fileInputRef.current?.click()}
+                          className="bg-orange-500 hover:bg-orange-600 text-white rounded-full px-5"
+                        >
+                          Upload Receipt
+                        </Button>
+                        <Button
+                          variant="outline"
+                          onClick={startCamera}
+                          className="border-white/20 bg-white/10 hover:bg-white/20 text-white rounded-full px-5"
+                        >
+                          Retry Camera
+                        </Button>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -1468,10 +1428,10 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
                   {/* Cutout Box border with neon purple corners (PhonePe style) */}
                   <div className="absolute top-[22%] bottom-[38%] left-[12%] right-[12%] rounded-3xl border border-white/20 overflow-hidden">
                     {/* Glowing Purple Corner Accents */}
-                    <div className="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-purple-500 rounded-tl-2xl" />
-                    <div className="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-purple-500 rounded-tr-2xl" />
-                    <div className="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-purple-500 rounded-bl-2xl" />
-                    <div className="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-purple-500 rounded-br-2xl" />
+                    <div className="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-[var(--accent-border)] rounded-tl-2xl" />
+                    <div className="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-[var(--accent-border)] rounded-tr-2xl" />
+                    <div className="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-[var(--accent-border)] rounded-bl-2xl" />
+                    <div className="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-[var(--accent-border)] rounded-br-2xl" />
 
                     {/* Scanning Laser Line */}
                     {!cameraError && (
@@ -1485,7 +1445,7 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
                   <button
                     onClick={() => {
                       stopCamera();
-                      setShowLiveScanner(false);
+                      closeScanner();
                     }}
                     className="p-3 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition-all text-white"
                   >
@@ -1692,8 +1652,12 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
               </div>
             )}
           </AnimatePresence>
-        </>
-      )}
+      <BottomNav
+        currentPage={currentPage}
+        onNavigate={onNavigate}
+        onScanClick={openScanner}
+        userMode={userMode}
+      />
     </div>
   );
 }

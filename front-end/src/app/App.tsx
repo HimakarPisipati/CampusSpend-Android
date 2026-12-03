@@ -1,4 +1,11 @@
 import { useEffect, useState } from "react";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "./lib/queryClient";
+import { ScannerProvider } from "../context/ScannerContext";
+import { ThemeProvider } from "../context/ThemeContext";
+import { HydrationLoader } from "./components/HydrationLoader";
+import { rolloverBudget } from "../api/services";
+import { Toaster, toast } from 'sonner';
 import { LoginPage } from "./components/LoginPage";
 import { SignupPage } from "./components/SignupPage";
 import { Dashboard } from "./components/Dashboard";
@@ -18,20 +25,20 @@ import { PrivacyPolicyPage } from "./components/PrivacyPolicyPage";
 import { AnnouncementsScreen } from "./components/AnnouncementsScreen";
 import { SplashScreen } from "./components/SplashScreen";
 import { AppIcon } from "@capacitor-community/app-icon";
+import { Capacitor } from "@capacitor/core";
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { initDueReminders } from "./utils/dueReminderNotifier";
 import { initBudgetAlertChannel, initReminderAlertChannel, checkBudgetThresholds } from "./utils/budgetNotifier";
 import { LocalNotifications } from '@capacitor/local-notifications';
-import { Toaster } from 'sonner';
 
 export default function App() {
   const token = localStorage.getItem("token");
 
-  // Force dark theme globally
+  // Theme & accent initialization is managed by ThemeProvider
   useEffect(() => {
-    document.documentElement.classList.add("dark");
-    localStorage.setItem("theme", "dark");
     
+    if (!Capacitor.isNativePlatform()) return;
+
     // Configure native status bar
     try {
       StatusBar.setOverlaysWebView({ overlay: true });
@@ -54,7 +61,8 @@ export default function App() {
 
   // 🔥 Sync App Icon on mount to ensure it matches the mode
   useEffect(() => {
-    const currentMode = localStorage.getItem("userMode") || "student";
+    if (!Capacitor.isNativePlatform()) return;
+    const currentMode = localStorage.getItem("userMode") || "employee";
     try {
       AppIcon.change({ 
         name: currentMode === 'employee' ? 'EmployeeIcon' : 'StudentIcon', 
@@ -66,6 +74,35 @@ export default function App() {
   }, []);
 
   const [showSplash, setShowSplash] = useState(true);
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  // Client-side idempotent rollover check on new month launch
+  useEffect(() => {
+    if (!isHydrated) return;
+    const now = new Date();
+    const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    const lastProcessed = localStorage.getItem("lastRolloverProcessedMonth");
+    if (lastProcessed === currentMonthKey) return;
+
+    rolloverBudget()
+      .then((res) => {
+        localStorage.setItem("lastRolloverProcessedMonth", currentMonthKey);
+        if (res.data?.executed && res.data?.depositedAmount > 0) {
+          queryClient.invalidateQueries({ queryKey: ["savings"] });
+          queryClient.invalidateQueries({ queryKey: ["transactions"] });
+          queryClient.invalidateQueries({ queryKey: ["userProfile"] });
+          const firstAlloc = res.data.allocations?.[0];
+          if (firstAlloc) {
+            toast.success(
+              `🎉 Great job! ₹${res.data.depositedAmount} left over from last month was automatically deposited into '${firstAlloc.goalName}'. ₹${firstAlloc.remainingTarget} left to reach your goal!`
+            );
+          }
+        }
+      })
+      .catch(() => {
+        // Silent fallback if offline or disabled
+      });
+  }, [isHydrated]);
 
   // Default to "dashboard" if logged in, else "login"
   const [currentPage, setCurrentPage] = useState<string>(
@@ -73,8 +110,24 @@ export default function App() {
   );
 
   const [userMode, setUserMode] = useState<string>(() => {
-    return localStorage.getItem("userMode") || "student";
+    const saved = localStorage.getItem("userMode");
+    if (!saved) {
+      localStorage.setItem("userMode", "employee");
+      return "employee";
+    }
+    return saved;
   });
+
+  // Sync theme mode & accent lock on document root
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.mode = userMode;
+    if (userMode === "employee") {
+      root.dataset.accent = "default";
+    } else {
+      root.dataset.accent = localStorage.getItem("studentAccentColor") || "electric";
+    }
+  }, [userMode]);
 
   const [scannedTransactionData, setScannedTransactionData] = useState<any>(null);
 
@@ -98,6 +151,8 @@ export default function App() {
   const handleNavigate = (page: string) => {
     if (page === "login") {
       localStorage.removeItem("token");
+      queryClient.clear();
+      setIsHydrated(false);
     }
     setCurrentPage(page);
     window.scrollTo(0, 0);
@@ -108,6 +163,7 @@ export default function App() {
     localStorage.setItem("userMode", mode);
     
     // 🔥 Change App Icon
+    if (!Capacitor.isNativePlatform()) return;
     try {
       AppIcon.change({ 
         name: mode === 'employee' ? 'EmployeeIcon' : 'StudentIcon', 
@@ -136,6 +192,15 @@ export default function App() {
 
   if (showSplash) {
     return <SplashScreen userMode={userMode} onComplete={() => setShowSplash(false)} />;
+  }
+
+  const currentToken = localStorage.getItem("token");
+  if (currentToken && !isHydrated && protectedPages.includes(currentPage)) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <HydrationLoader userMode={userMode} onComplete={() => setIsHydrated(true)} />
+      </QueryClientProvider>
+    );
   }
 
   if (currentPage === "login") {
@@ -168,8 +233,10 @@ export default function App() {
   }
 
   return (
-    <>
-      <Dashboard 
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <ScannerProvider>
+        <Dashboard 
         onNavigate={handleNavigate} 
         currentPage={currentPage} 
         userMode={userMode}
@@ -192,10 +259,12 @@ export default function App() {
         {currentPage === "analytics" && <AnalyticsPage userMode={userMode} />}
         {currentPage === "settings" && <SettingsPage onNavigate={handleNavigate} userMode={userMode} onModeChange={handleModeChange} />}
       </Dashboard>
+      </ScannerProvider>
+      </ThemeProvider>
       <Toaster 
         richColors 
         position="top-center" 
       />
-    </>
+    </QueryClientProvider>
   );
 }
