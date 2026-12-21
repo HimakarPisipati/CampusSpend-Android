@@ -233,7 +233,7 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
         const file = new File([blob], "scanned_receipt.jpg", { type: "image/jpeg" });
         
         stopCamera();
-        setShowLiveScanner(false);
+        closeScanner();
         await processReceiptFile(file);
       }, "image/jpeg");
     } catch (err) {
@@ -274,7 +274,8 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
     if (!file) return;
 
     stopCamera();
-    setShowLiveScanner(false);
+    closeScanner();
+    e.target.value = "";
     await processReceiptFile(file);
   };
 
@@ -1327,17 +1328,19 @@ export function Dashboard({ onNavigate, currentPage, userMode = 'student', child
           </div>
         </>
       )}
+      {/* Global hidden file input for receipt/QR upload */}
+      <input
+        type="file"
+        ref={fileInputRef}
+        accept="image/*"
+        className="hidden"
+        onChange={handleScanReceipt}
+      />
+
       {/* 📸 Floating Camera Button (PhonePe Style) - ONLY ON DASHBOARD */}
       {currentPage === 'dashboard' && (
         <>
           <div className="fixed bottom-24 right-5 z-40 mb-[env(safe-area-inset-bottom)]">
-            <input
-              type="file"
-              ref={fileInputRef}
-              accept="image/*"
-              className="hidden"
-              onChange={handleScanReceipt}
-            />
             <motion.div
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.92 }}
