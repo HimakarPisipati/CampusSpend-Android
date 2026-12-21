@@ -281,6 +281,7 @@ Distributed under the MIT License. See `LICENSE` for more information.
 * **Universal Receipt Scanner**: Connected the bottom-bar camera button globally via `ScannerContext` and `campusspend:open-scanner` events, with an upload fallback when camera hardware is unavailable.
 * **Dynamic Light/Dark & Accent Theming**: Added `ThemeContext` with persistent Light/Dark mode, dynamic CSS accent palettes (`royal`, `coral`, `electric`, `cyan`, `emerald`, `vibrant`), and automatic `@capacitor/status-bar` icon/background synchronization.
 * **Background-Reliable Notifications**: Configured `allowWhileIdle: true` on scheduled local notifications along with `RECEIVE_BOOT_COMPLETED` and `WAKE_LOCK` Android permissions.
+* **Unified Splash Screen**: Consolidated the native Android launch screen and React loader into a single animated splash screen with live hydration percentage.
 
 ---
 
