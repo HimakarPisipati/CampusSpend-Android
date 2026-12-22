@@ -155,39 +155,27 @@ export function HydrationLoader({
             }`}
           />
           <motion.div
-            initial={{ scale: 0, rotate: -180, opacity: 0 }}
-            animate={{ scale: 1, rotate: 0, opacity: 1 }}
-            transition={{ type: "spring", stiffness: 260, damping: 20, duration: 0.8 }}
-            className={`relative w-24 h-24 rounded-2xl flex items-center justify-center shadow-2xl border border-white/15 bg-gradient-to-br ${
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: "spring", stiffness: 260, damping: 20 }}
+            className={`relative w-20 h-20 rounded-2xl flex items-center justify-center shadow-2xl border border-white/15 bg-gradient-to-br ${
               isEmployee
                 ? "from-blue-500 via-indigo-500 to-cyan-500 shadow-blue-500/30"
                 : "from-[var(--accent)] via-indigo-500 to-blue-500 shadow-purple-500/30"
             }`}
           >
-            <Wallet className="w-12 h-12 text-white" />
+            <Wallet className="w-10 h-10 text-white" />
           </motion.div>
         </div>
 
         {/* Brand Title */}
-        <motion.h1
-          initial={{ y: 30, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
-          className="text-4xl font-bold text-white tracking-tight mb-2"
-        >
+        <h1 className="text-3xl font-bold text-white tracking-tight mb-1">
           CampusSpend
-        </motion.h1>
-        <motion.p
-          initial={{ y: 15, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.4, ease: "easeOut" }}
-          className={`text-sm font-medium tracking-wide mb-8 flex items-center gap-1.5 ${
-            isEmployee ? "text-blue-400" : "text-[var(--accent)]"
-          }`}
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-          Spend Smart, Save Smarter
-        </motion.p>
+        </h1>
+        <p className="text-xs uppercase tracking-[0.2em] text-gray-400 mb-8 flex items-center gap-1.5">
+          <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+          Zero-Latency Sync
+        </p>
 
         {/* Progress Bar */}
         <div className="w-full bg-gray-800/80 border border-white/10 rounded-full h-2.5 overflow-hidden mb-4 p-0.5">

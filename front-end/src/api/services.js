@@ -287,7 +287,7 @@ export const markNotificationAsRead = (id) => API.put(`/notifications/${id}/read
 export const markAllNotificationsAsRead = () => API.put("/notifications/read-all");
 
 export const scanReceipt = (formData) => API.post("/ai/scan-receipt", formData, {
-    headers: { "Content-Type": "multipart/form-data" }
+    headers: { "Content-Type": undefined }
 });
 
 export const categorizeExpense = (description, userMode) => API.post("/ai/categorize", { description, userMode });

@@ -73,7 +73,7 @@ export default function App() {
     }
   }, []);
 
-  const [showSplash, setShowSplash] = useState(false);
+  const [showSplash, setShowSplash] = useState(true);
   const [isHydrated, setIsHydrated] = useState(false);
 
   // Client-side idempotent rollover check on new month launch
