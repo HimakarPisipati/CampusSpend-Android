@@ -293,3 +293,14 @@ export const scanReceipt = (formData) => API.post("/ai/scan-receipt", formData, 
 export const categorizeExpense = (description, userMode) => API.post("/ai/categorize", { description, userMode });
 
 export const chatWithAI = (message, history) => API.post("/ai/chat", { message, history });
+
+// Event Budgeting APIs
+export const getEvents = () => API.get("/events");
+export const createEvent = (data) => API.post("/events", data);
+export const getEventById = (id) => API.get(`/events/${id}`);
+export const updateEvent = (id, data) => API.put(`/events/${id}`, data);
+export const deleteEvent = (id) => API.delete(`/events/${id}`);
+export const addEventItem = (eventId, data) => API.post(`/events/${eventId}/items`, data);
+export const updateEventItem = (itemId, data) => API.put(`/events/items/${itemId}`, data);
+export const deleteEventItem = (itemId) => API.delete(`/events/items/${itemId}`);
+export const payEventItem = (itemId, data) => API.post(`/events/items/${itemId}/pay`, data);

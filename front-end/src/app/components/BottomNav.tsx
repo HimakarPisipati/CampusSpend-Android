@@ -11,6 +11,7 @@ import {
   Sparkles,
   Settings,
   X,
+  CalendarDays,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useScanner } from "../../context/ScannerContext";
@@ -38,6 +39,7 @@ export function BottomNav({
   ];
 
   const moreItems = [
+    { id: "events", label: "Events", icon: CalendarDays },
     { id: "savings", label: "Savings Goals", icon: PiggyBank },
     { id: "dues", label: "Dues & Splits", icon: Users },
     { id: "reminders", label: "Reminders", icon: Bell },

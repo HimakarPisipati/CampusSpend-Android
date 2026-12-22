@@ -11,6 +11,7 @@ import { SignupPage } from "./components/SignupPage";
 import { Dashboard } from "./components/Dashboard";
 import { TransactionsPage } from "./components/TransactionsPage";
 import { BudgetsPage } from "./components/BudgetsPage";
+import { EventsPage } from "./components/EventsPage";
 import { SavingsPage } from "./components/SavingsPage";
 import { AnalyticsPage } from "./components/AnalyticsPage";
 import { SettingsPage } from "./components/SettingsPage";
@@ -251,6 +252,7 @@ export default function App() {
           />
         )}
         {currentPage === "budgets" && <BudgetsPage userMode={userMode} />}
+        {currentPage === "events" && <EventsPage userMode={userMode} />}
         {currentPage === "savings" && <SavingsPage userMode={userMode} />}
         {currentPage === "dues" && <DuesPage userMode={userMode} />}
         {currentPage === "salary" && <SalaryPage />}
