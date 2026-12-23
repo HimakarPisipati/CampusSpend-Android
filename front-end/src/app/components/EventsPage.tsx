@@ -132,7 +132,15 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
     try {
       setLoading(true);
       const res = await getEvents();
-      setEvents(res.data || []);
+      const list = (res.data || []).map((ev: any) => ({
+        ...ev,
+        id: ev.id ?? ev._id,
+        totalBudget: Number(ev.totalBudget ?? ev.total_budget ?? 0),
+        totalPaid: Number(ev.totalPaid ?? ev.total_paid ?? 0),
+        remainingDues: Number(ev.remainingDues ?? ev.remaining_dues ?? 0),
+        totalEstimated: Number(ev.totalEstimated ?? ev.total_estimated ?? 0),
+      }));
+      setEvents(list);
     } catch {
       toast.error("Failed to load events");
     } finally {
@@ -143,7 +151,29 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
   const loadEventDetail = async (id: number) => {
     try {
       const res = await getEventById(id);
-      setEventDetail(res.data);
+      const data = res.data;
+      if (data?.event) {
+        const ev = data.event;
+        const s = data.summary || {};
+        setEventDetail({
+          ...ev,
+          ...data,
+          id: ev.id ?? ev._id ?? id,
+          totalBudget: Number(data.totalBudget ?? s.totalBudget ?? ev.totalBudget ?? ev.total_budget ?? 0),
+          totalPaid: Number(data.totalPaid ?? s.totalPaid ?? ev.totalPaid ?? ev.total_paid ?? 0),
+          remainingDues: Number(data.remainingDues ?? s.remainingDues ?? ev.remainingDues ?? ev.remaining_dues ?? 0),
+          totalEstimated: Number(data.totalEstimated ?? s.totalEstimated ?? ev.totalEstimated ?? ev.total_estimated ?? 0),
+        });
+      } else {
+        setEventDetail({
+          ...data,
+          id: data?.id ?? data?._id ?? id,
+          totalBudget: Number(data?.totalBudget ?? data?.total_budget ?? 0),
+          totalPaid: Number(data?.totalPaid ?? data?.total_paid ?? 0),
+          remainingDues: Number(data?.remainingDues ?? data?.remaining_dues ?? 0),
+          totalEstimated: Number(data?.totalEstimated ?? data?.total_estimated ?? 0),
+        });
+      }
     } catch {
       toast.error("Failed to load event details");
     }
@@ -181,23 +211,30 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
     }
     try {
       if (editingEvent) {
-        await updateEvent(editingEvent.id, {
+        await updateEvent((editingEvent.id ?? editingEvent._id), {
           name: evName.trim(),
           eventType: evType,
+          event_type: evType,
           eventDate: evDate || null,
+          event_date: evDate || null,
           totalBudget: Number(evBudget || 0),
+          total_budget: Number(evBudget || 0),
           status: evStatus,
         });
         toast.success("Event updated");
-        if (selectedEventId === editingEvent.id) loadEventDetail(editingEvent.id);
+        if (selectedEventId === (editingEvent.id ?? editingEvent._id)) loadEventDetail((editingEvent.id ?? editingEvent._id));
       } else {
         await createEvent({
           name: evName.trim(),
           eventType: evType,
+          event_type: evType,
           eventDate: evDate || null,
+          event_date: evDate || null,
           totalBudget: Number(evBudget || 0),
+          total_budget: Number(evBudget || 0),
           status: evStatus,
-          usePresets,
+          usePresets: false,
+          use_presets: false,
         });
         toast.success("Event created");
       }
@@ -217,12 +254,16 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
         title: itemTitle.trim(),
         category: itemCategory || "General",
         vendorName: itemVendor.trim(),
+        vendor_name: itemVendor.trim(),
         vendorPhone: itemPhone.trim(),
+        vendor_phone: itemPhone.trim(),
         estimatedCost: Number(itemCost || 0),
+        estimated_cost: Number(itemCost || 0),
         dueDate: itemDueDate || null,
+        due_date: itemDueDate || null,
       };
       if (editingItem) {
-        await updateEventItem(editingItem.id, payload);
+        await updateEventItem((editing(item.id ?? item._id) ?? editingItem._id), payload);
         toast.success("Item updated");
       } else {
         await addEventItem(selectedEventId, payload);
@@ -246,10 +287,12 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
       return;
     }
     try {
-      await payEventItem(payingItem.id, {
+      await payEventItem((payingItem.id ?? payingItem._id), {
         amount: amt,
         paymentMode: payMode,
+        payment_mode: payMode,
         syncToTransactions: syncTx,
+        sync_to_transactions: syncTx,
       });
       toast.success("Payment recorded");
       if (syncTx) {
@@ -277,9 +320,10 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
   const openEditEvent = (ev: any) => {
     setEditingEvent(ev);
     setEvName(ev.name || "");
-    setEvType(ev.event_type || "other");
-    setEvDate(ev.event_date ? String(ev.event_date).split("T")[0] : "");
-    setEvBudget(String(ev.total_budget || ""));
+    setEvType(ev.event_type ?? ev.eventType ?? "other");
+    const d = ev.event_date ?? ev.eventDate;
+    setEvDate(d ? String(d).split("T")[0] : "");
+    setEvBudget(String(ev.total_budget ?? ev.totalBudget ?? ""));
     setEvStatus(ev.status || "upcoming");
     setShowEventModal(true);
   };
@@ -299,10 +343,11 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
     setEditingItem(item);
     setItemTitle(item.title || "");
     setItemCategory(item.category || "General");
-    setItemVendor(item.vendor_name || "");
-    setItemPhone(item.vendor_phone || "");
-    setItemCost(String(item.estimated_cost || ""));
-    setItemDueDate(item.due_date ? String(item.due_date).split("T")[0] : "");
+    setItemVendor(item.vendor_name ?? item.vendorName ?? "");
+    setItemPhone(item.vendor_phone ?? item.vendorPhone ?? "");
+    setItemCost(String(item.estimated_cost ?? item.estimatedCost ?? ""));
+    const d = item.due_date ?? item.dueDate;
+    setItemDueDate(d ? String(d).split("T")[0] : "");
     setShowItemModal(true);
   };
 
@@ -311,13 +356,34 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
   // --- DETAIL VIEW (/events/:id) ---
   if (selectedEventId !== null && eventDetail) {
     const items = eventDetail.items || [];
-    const filteredItems =
+    const baseItems =
       itemFilter === "all" ? items : items.filter((i: any) => (i.status || "unpaid") === itemFilter);
+    const filteredItems = [...baseItems].sort((a: any, b: any) => {
+      const aPaid = a.status === "paid" ? 1 : 0;
+      const bPaid = b.status === "paid" ? 1 : 0;
+      return aPaid - bPaid;
+    });
     const payments = eventDetail.payments || [];
     const unpaidCount = items.filter((i: any) => i.status !== "paid").length;
+    const computedEstimated = items.reduce(
+      (s: number, i: any) => s + Number(i.estimated_cost ?? i.estimatedCost ?? 0),
+      0
+    );
+    const computedPaid = items.reduce(
+      (s: number, i: any) => s + Number(i.paid_amount ?? i.paidAmount ?? 0),
+      0
+    );
+    const computedRemaining = items.reduce(
+      (s: number, i: any) =>
+        s + Math.max(0, Number(i.estimated_cost ?? i.estimatedCost ?? 0) - Number(i.paid_amount ?? i.paidAmount ?? 0)),
+      0
+    );
+    const displayPaid = items.length > 0 ? computedPaid : Number(eventDetail.totalPaid || 0);
+    const displayRemaining = items.length > 0 ? computedRemaining : Number(eventDetail.remainingDues || 0);
+    const displayEstimated = items.length > 0 ? computedEstimated : Number(eventDetail.totalEstimated || 0);
     const budgetPct =
       Number(eventDetail.totalBudget) > 0
-        ? Math.round((Number(eventDetail.totalPaid || 0) / Number(eventDetail.totalBudget)) * 100)
+        ? Math.round((displayPaid / Number(eventDetail.totalBudget)) * 100)
         : 0;
     const EvIcon = getEventIcon(eventDetail.event_type);
 
@@ -329,7 +395,7 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
     const chartData = Object.entries(categoryMap).map(([name, value]) => ({ name, value }));
 
     return (
-      <div className="space-y-4 pb-28">
+      <div className="space-y-4 pt-2 pb-28">
         {/* Back Link */}
         <button
           type="button"
@@ -380,7 +446,7 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
                 setConfirmAction({
                   title: `Delete "${eventDetail.name}"?`,
                   onConfirm: async () => {
-                    await deleteEvent(eventDetail.id);
+                    await deleteEvent((eventDetail.id ?? eventDetail._id));
                     toast.success("Event deleted");
                     setSelectedEventId(null);
                     loadEvents();
@@ -406,7 +472,7 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
 
         {/* 3 Summary Stat Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <Card className="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <Card className="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 flex-row items-center justify-between">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 TOTAL BUDGET
@@ -415,7 +481,7 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
                 {currency}{Number(eventDetail.totalBudget || 0).toLocaleString()}
               </p>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                Estimated items: {currency}{Number(eventDetail.totalEstimated || 0).toLocaleString()}
+                Estimated items: {currency}{displayEstimated.toLocaleString()}
               </p>
             </div>
             <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${accentBadge}`}>
@@ -423,13 +489,13 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
             </div>
           </Card>
 
-          <Card className="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <Card className="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 flex-row items-center justify-between">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 PAID SO FAR
               </p>
               <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
-                {currency}{Number(eventDetail.totalPaid || 0).toLocaleString()}
+                {currency}{displayPaid.toLocaleString()}
               </p>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                 {budgetPct}% of budget used
@@ -440,13 +506,13 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
             </div>
           </Card>
 
-          <Card className="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <Card className="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 flex-row items-center justify-between">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 REMAINING DUES
               </p>
-              <p className={`text-xl font-bold mt-0.5 ${Number(eventDetail.remainingDues || 0) > 0 ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400"}`}>
-                {currency}{Number(eventDetail.remainingDues || 0).toLocaleString()}
+              <p className={`text-xl font-bold mt-0.5 ${displayRemaining > 0 ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400"}`}>
+                {currency}{displayRemaining.toLocaleString()}
               </p>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                 {unpaidCount} unpaid / partial items
@@ -515,17 +581,18 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
               </Card>
             ) : (
               filteredItems.map((item: any) => {
-                const est = Number(item.estimated_cost || 0);
-                const paid = Number(item.paid_amount || 0);
+                const est = Number(item.estimated_cost ?? item.estimatedCost ?? 0);
+                const paid = Number(item.paid_amount ?? item.paidAmount ?? 0);
                 const due = Math.max(0, est - paid);
+                const isPaid = item.status === "paid" || (est > 0 && due <= 0);
                 return (
                   <Card
-                    key={item.id}
-                    className="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 space-y-3"
+                    key={(item.id ?? item._id)}
+                    className={`p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 space-y-3 transition-opacity ${isPaid ? "opacity-70" : ""}`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h4 className="font-bold text-slate-900 dark:text-white text-sm">
+                        <h4 className={`font-bold text-slate-900 dark:text-white text-sm ${isPaid ? "line-through text-slate-400 dark:text-slate-500" : ""}`}>
                           {item.title}
                         </h4>
                         <span className="px-2 py-0.5 rounded-full text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
@@ -612,7 +679,7 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
                           setConfirmAction({
                             title: `Delete "${item.title}"?`,
                             onConfirm: async () => {
-                              await deleteEventItem(item.id);
+                              await deleteEventItem((item.id ?? item._id));
                               toast.success("Item deleted");
                               loadEventDetail(selectedEventId);
                               loadEvents();
@@ -631,38 +698,64 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
         )}
 
         {detailTab === "breakdown" && (
-          <Card className="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">
-              Category Breakdown
-            </h3>
-            {chartData.length === 0 ? (
-              <p className="text-sm text-slate-500 dark:text-slate-400 text-center py-8">
-                Add items to view category breakdown.
-              </p>
-            ) : (
-              <div className="h-64">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={chartData}
-                      dataKey="value"
-                      nameKey="name"
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={50}
-                      outerRadius={85}
-                      paddingAngle={4}
+          <div className="space-y-3">
+            <Card className="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">
+                Category Breakdown
+              </h3>
+              {chartData.length === 0 ? (
+                <p className="text-sm text-slate-500 dark:text-slate-400 text-center py-8">
+                  Add items to view category breakdown.
+                </p>
+              ) : (
+                <div className="h-64">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={chartData}
+                        dataKey="value"
+                        nameKey="name"
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={50}
+                        outerRadius={85}
+                        paddingAngle={4}
+                      >
+                        {chartData.map((_, idx) => (
+                          <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
+                        ))}
+                      </Pie>
+                      <RechartsTooltip />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+            </Card>
+
+            <Card className="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 space-y-3">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                Payment Mode Breakdown (UPI, Cash &amp; More)
+              </h3>
+              <div className="grid grid-cols-2 gap-2.5">
+                {["UPI", "Cash", "Card", "Bank Transfer"].map((mode) => {
+                  const modeTotal = payments
+                    .filter((p: any) => (p.payment_mode ?? p.paymentMode ?? "UPI").toLowerCase() === mode.toLowerCase())
+                    .reduce((s: number, p: any) => s + Number(p.amount || 0), 0);
+                  return (
+                    <div
+                      key={mode}
+                      className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700"
                     >
-                      {chartData.map((_, idx) => (
-                        <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
-                      ))}
-                    </Pie>
-                    <RechartsTooltip />
-                  </PieChart>
-                </ResponsiveContainer>
+                      <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{mode}</p>
+                      <p className="text-base font-bold text-slate-900 dark:text-white mt-0.5">
+                        {currency}{modeTotal.toLocaleString()}
+                      </p>
+                    </div>
+                  );
+                })}
               </div>
-            )}
-          </Card>
+            </Card>
+          </div>
         )}
 
         {detailTab === "payments" && (
@@ -675,7 +768,7 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
               payments.map((p: any) => (
                 <Card
                   key={p.id}
-                  className="p-3.5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 flex items-center justify-between"
+                  className="p-3.5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 flex-row items-center justify-between"
                 >
                   <div>
                     <p className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -705,7 +798,7 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
         {showItemModal && (
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[60] p-4 pb-24 sm:pb-4">
             <Card className="w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-              <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex-row items-center justify-between">
                 <h3 className="font-bold text-slate-900 dark:text-white">
                   {editingItem ? "Edit Expense / Service" : "Add Expense / Service"}
                 </h3>
@@ -721,7 +814,24 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <Label>Category</Label>
-                    <Input value={itemCategory} onChange={(e) => setItemCategory(e.target.value)} />
+                    <select
+                      value={itemCategory}
+                      onChange={(e) => setItemCategory(e.target.value)}
+                      className="w-full h-10 px-3 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white"
+                    >
+                      <option value="General">General</option>
+                      <option value="Venue">Venue</option>
+                      <option value="Food">Food</option>
+                      <option value="Photography">Photography</option>
+                      <option value="Decor">Decor</option>
+                      <option value="Travel">Travel</option>
+                      <option value="Stay">Stay</option>
+                      <option value="Stationery">Stationery</option>
+                      <option value="Apparel">Apparel</option>
+                      <option value="Logistics">Logistics</option>
+                      <option value="Awards">Awards</option>
+                      <option value="Other">Other</option>
+                    </select>
                   </div>
                   <div>
                     <Label>Estimated Cost</Label>
@@ -730,16 +840,16 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <Label>Vendor Name</Label>
-                    <Input value={itemVendor} onChange={(e) => setItemVendor(e.target.value)} />
+                    <Label>Vendor Name (Optional)</Label>
+                    <Input value={itemVendor} onChange={(e) => setItemVendor(e.target.value)} placeholder="e.g., Royal Caterers" />
                   </div>
                   <div>
-                    <Label>Vendor Phone</Label>
-                    <Input value={itemPhone} onChange={(e) => setItemPhone(e.target.value)} />
+                    <Label>Vendor Phone (Optional)</Label>
+                    <Input value={itemPhone} onChange={(e) => setItemPhone(e.target.value)} placeholder="e.g., 9876543210" />
                   </div>
                 </div>
-                <div>
-                  <Label>Due Date</Label>
+                <div className="pb-2">
+                  <Label>Due Date (Optional)</Label>
                   <Input type="date" value={itemDueDate} onChange={(e) => setItemDueDate(e.target.value)} />
                 </div>
                 <div className="sticky bottom-0 -mx-4 -mb-4 p-4 pb-6 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex gap-2">
@@ -759,7 +869,7 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
         {payingItem && (
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[60] p-4 pb-24 sm:pb-4">
             <Card className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex-row items-center justify-between">
                 <h3 className="font-bold text-slate-900 dark:text-white">
                   Pay: {payingItem.title}
                 </h3>
@@ -907,7 +1017,7 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
 
   // --- EVENTS OVERVIEW (/events) ---
   return (
-    <div className="space-y-5 pb-28">
+    <div className="space-y-4 pt-2 pb-28">
       {/* Header Row */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -926,7 +1036,7 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
 
       {/* 3 Summary Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <Card className="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <Card className="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 flex-row items-center justify-between">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               ACTIVE EVENTS
@@ -941,7 +1051,7 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
           </div>
         </Card>
 
-        <Card className="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <Card className="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 flex-row items-center justify-between">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               TOTAL EVENT BUDGETS
@@ -958,7 +1068,7 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
           </div>
         </Card>
 
-        <Card className="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <Card className="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 flex-row items-center justify-between">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               REMAINING DUES
@@ -1023,8 +1133,8 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
             const EvIcon = getEventIcon(ev.event_type);
             return (
               <Card
-                key={ev.id}
-                onClick={() => setSelectedEventId(ev.id)}
+                key={(ev.id ?? ev._id)}
+                onClick={() => setSelectedEventId((ev.id ?? ev._id))}
                 className="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 cursor-pointer hover:shadow-md transition-shadow space-y-3"
               >
                 <div className="flex items-start justify-between gap-2">
@@ -1137,25 +1247,6 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
                 </div>
               </div>
 
-              {!editingEvent && evType !== "other" && (
-                <label className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={usePresets}
-                    onChange={(e) => setUsePresets(e.target.checked)}
-                    className="mt-0.5 rounded accent-[var(--accent)]"
-                  />
-                  <div className="text-xs">
-                    <p className="font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
-                      <ListChecks className={`w-4 h-4 ${accentText}`} /> Add starter checklist
-                    </p>
-                    <p className="text-slate-500 dark:text-slate-400 mt-0.5">
-                      Pre-fills: {selectedTypeObj.preview}
-                    </p>
-                  </div>
-                </label>
-              )}
-
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <Label className="text-xs font-semibold">Event Date</Label>
@@ -1179,7 +1270,7 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
                 </div>
               </div>
 
-              <div>
+              <div className="pb-2">
                 <Label className="text-xs font-semibold mb-2 block">Status</Label>
                 <div className="grid grid-cols-3 gap-2">
                   {(["upcoming", "active", "completed"] as const).map((s) => (
@@ -1199,8 +1290,8 @@ export function EventsPage({ userMode = "student" }: EventsPageProps) {
                 </div>
               </div>
 
-              {/* Sticky Footer */}
-              <div className="sticky bottom-0 -mx-5 -mb-5 p-4 pb-6 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex justify-end gap-2">
+              {/* Footer */}
+              <div className="pt-4 mt-2 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
                 <Button type="button" variant="outline" className="rounded-full px-5" onClick={() => setShowEventModal(false)}>
                   Cancel
                 </Button>

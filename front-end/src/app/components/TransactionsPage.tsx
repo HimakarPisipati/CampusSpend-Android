@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useRef } from "react";
+import { getEvents, addEventItem } from "../../api/services";
 import { motion, AnimatePresence } from "motion/react";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
@@ -15,6 +16,7 @@ import {
   Smartphone,
   Trash2,
   Pencil,
+  CalendarPlus,
   ArrowDownLeft,
   ArrowUpRight,
   Utensils,
@@ -171,6 +173,56 @@ export function TransactionsPage({
   const gradientHover = isEmployee ? 'hover:from-blue-700 hover:to-cyan-700' : 'hover:from-purple-700 hover:to-blue-700';
   const paymentSelected = isEmployee ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30' : 'border-[var(--accent-border)] bg-purple-50 dark:bg-purple-900/30';
   const [showAddModal, setShowAddModal] = useState(false);
+  const [eventModalTx, setEventModalTx] = useState<any | null>(null);
+  const [eventsList, setEventsList] = useState<any[]>([]);
+  const [targetEventId, setTargetEventId] = useState<string>("");
+  const [addedToEventIds, setAddedToEventIds] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem("addedToEventTxIds") || "[]");
+    } catch {
+      return [];
+    }
+  });
+
+  const openAddToEvent = async (tx: any) => {
+    setEventModalTx(tx);
+    try {
+      const res = await getEvents();
+      const list = res.data || [];
+      setEventsList(list);
+      if (list.length > 0) {
+        setTargetEventId(String(list[0].id ?? list[0]._id));
+      }
+    } catch {
+      toast.error("Failed to load events");
+    }
+  };
+
+  const handleConfirmAddToEvent = async () => {
+    if (!eventModalTx || !targetEventId) {
+      toast.error("Please select an event");
+      return;
+    }
+    try {
+      const amt = Number(eventModalTx.amount || 0);
+      await addEventItem(targetEventId, {
+        title: eventModalTx.description || eventModalTx.category || "Transaction",
+        category: eventModalTx.category || "General",
+        estimatedCost: amt,
+        estimated_cost: amt,
+      });
+      toast.success("Added to event!");
+      const txId = String(eventModalTx._id ?? eventModalTx.id ?? "");
+      if (txId) {
+        const updated = [...addedToEventIds, txId];
+        setAddedToEventIds(updated);
+        localStorage.setItem("addedToEventTxIds", JSON.stringify(updated));
+      }
+      setEventModalTx(null);
+    } catch {
+      toast.error("Failed to add to event");
+    }
+  };
   const [editingTransaction, setEditingTransaction] = useState<BackendTransaction | null>(null);
   const [filterType, setFilterType] = useState<"all" | "expense" | "income">("all");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -1313,6 +1365,19 @@ export function TransactionsPage({
 
                   {/* Edit & Delete Buttons */}
                   <div className="flex items-center gap-2">
+                    {!(transaction.description || "").startsWith("Event Payment:") &&
+                      !(transaction.description || "").startsWith("Event (") &&
+                      !addedToEventIds.includes(String(transaction._id ?? transaction.id ?? "")) && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          title="Add to Event"
+                          className="text-gray-400 hover:text-[var(--accent)] hover:bg-gray-100 dark:hover:bg-gray-700"
+                          onClick={() => openAddToEvent(transaction)}
+                        >
+                          <CalendarPlus className="w-4 h-4" />
+                        </Button>
+                      )}
                     <Button
                       variant="ghost"
                       size="icon"
@@ -1339,8 +1404,8 @@ export function TransactionsPage({
 
       {/* Add Transaction Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4 pb-24 sm:pb-4">
-          <Card className="w-full max-w-2xl max-h-[82vh] flex flex-col overflow-hidden bg-white dark:bg-gray-800">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] p-4">
+          <Card className="w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden bg-white dark:bg-gray-800">
             <div className="shrink-0 bg-white dark:bg-gray-800 p-6 border-b border-gray-200 dark:border-gray-700 z-10">
               <div className="flex items-center justify-between">
                 <h3 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
@@ -1525,6 +1590,49 @@ export function TransactionsPage({
       </>
       )}
     </div>
+
+      {eventModalTx && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4">
+          <Card className="w-full max-w-sm bg-white dark:bg-gray-800 p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-gray-900 dark:text-white">Add to Event</h3>
+              <Button variant="ghost" size="sm" onClick={() => setEventModalTx(null)}>
+                <X className="w-4 h-4" />
+              </Button>
+            </div>
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              {eventModalTx.description || eventModalTx.category} • {getCurrencySymbol()}{Number(eventModalTx.amount || 0).toLocaleString()}
+            </p>
+            {eventsList.length === 0 ? (
+              <p className="text-xs text-amber-500">No events found. Create an event in the Events tab first.</p>
+            ) : (
+              <select
+                value={targetEventId}
+                onChange={(e) => setTargetEventId(e.target.value)}
+                className="w-full h-10 px-3 rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm text-gray-900 dark:text-white"
+              >
+                {eventsList.map((ev: any) => (
+                  <option key={ev.id ?? ev._id} value={String(ev.id ?? ev._id)}>
+                    {ev.name}
+                  </option>
+                ))}
+              </select>
+            )}
+            <div className="flex gap-2">
+              <Button variant="outline" className="flex-1" onClick={() => setEventModalTx(null)}>
+                Cancel
+              </Button>
+              <Button
+                className="flex-1 bg-[var(--accent)] text-white hover:opacity-90"
+                disabled={eventsList.length === 0}
+                onClick={handleConfirmAddToEvent}
+              >
+                Add to Event
+              </Button>
+            </div>
+          </Card>
+        </div>
+      )}
 
       <CustomModal
         isOpen={modalConfig.isOpen}

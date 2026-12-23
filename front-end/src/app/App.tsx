@@ -264,8 +264,20 @@ export default function App() {
       </ScannerProvider>
       </ThemeProvider>
       <Toaster 
-        richColors 
-        position="top-center" 
+        position="top-center"
+        duration={2200}
+        closeButton
+        style={{ top: "50%", transform: "translateY(-50%)" }}
+        toastOptions={{
+          unstyled: true,
+          classNames: {
+            toast: "w-[320px] rounded-2xl bg-white dark:bg-[#111827] text-slate-900 dark:text-white border border-slate-200 dark:border-slate-800 shadow-2xl p-6 flex flex-col items-center text-center gap-3 relative",
+            title: "text-base font-bold",
+            description: "text-xs text-slate-500 dark:text-slate-400",
+            icon: "w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center mx-auto",
+            closeButton: "absolute top-3 right-3 text-slate-400 hover:text-slate-900 dark:hover:text-white bg-transparent border-0",
+          },
+        }}
       />
     </QueryClientProvider>
   );

@@ -280,6 +280,8 @@ Distributed under the MIT License. See `LICENSE` for more information.
 * **Full-Width Mobile Layout**: Removed the legacy left sidebar in favor of a full-width responsive layout with a persistent bottom navigation bar and "More Modules" drawer.
 * **Universal Receipt Scanner**: Connected the bottom-bar camera button globally via `ScannerContext` and `campusspend:open-scanner` events, with an upload fallback when camera hardware is unavailable and proper `multipart/form-data` boundary handling for Android WebView.
 * **Dynamic Light/Dark & Accent Theming**: Added `ThemeContext` with persistent Light/Dark mode, dynamic CSS accent palettes (`royal`, `coral`, `electric`, `cyan`, `emerald`, `vibrant`), and automatic `@capacitor/status-bar` icon/background synchronization.
+* **Event Budgeting**: Added mobile-first Event Budgeting (`/events` and `/events/:id`) with category/payment-mode breakdowns (UPI, Cash, Card, Bank Transfer), partial/full payments, strike-through sorting for settled items, and `Add to Event` from Transactions.
+* **Centered Alert Cards**: Styled global Sonner notifications as centered `rounded-2xl` modal-style cards with Light/Dark theme support.
 * **Background-Reliable Notifications**: Configured `allowWhileIdle: true` on scheduled local notifications along with `RECEIVE_BOOT_COMPLETED` and `WAKE_LOCK` Android permissions.
 
 ---

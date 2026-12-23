@@ -12,6 +12,7 @@ import {
   Settings,
   X,
   CalendarDays,
+  Receipt,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useScanner } from "../../context/ScannerContext";
@@ -35,11 +36,12 @@ export function BottomNav({
 
   const leftItems = [
     { id: "dashboard", label: "Home", icon: Home },
-    { id: "budgets", label: "Budgets", icon: PieChart },
+    { id: "analytics", label: "Analytics", icon: BarChart3 },
   ];
 
   const moreItems = [
-    { id: "events", label: "Events", icon: CalendarDays },
+    { id: "transactions", label: "Transactions", icon: Receipt },
+    { id: "budgets", label: "Budgets", icon: PieChart },
     { id: "savings", label: "Savings Goals", icon: PiggyBank },
     { id: "dues", label: "Dues & Splits", icon: Users },
     { id: "reminders", label: "Reminders", icon: Bell },
@@ -92,7 +94,7 @@ export function BottomNav({
             <Camera className="w-6 h-6 stroke-[2]" />
           </button>
 
-          {renderNavItem({ id: "analytics", label: "Analytics", icon: BarChart3 })}
+          {renderNavItem({ id: "events", label: "Events", icon: CalendarDays })}
 
           {/* More Drawer Trigger */}
           <button
